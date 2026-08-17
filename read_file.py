@@ -1,20 +1,23 @@
-from typing import TextIO
+from typing import TextIO, TypeVar
+from pydantic import BaseModel, TypeAdapter
 from json import load
+
+T = TypeVar("T", bound=BaseModel)
 
 
 class ReadJson:
 
     @staticmethod
-    def read_file(file_json_name: str) -> list[dict[str, str]]:
+    def read_file(file_json_name: str, model: type[T]) -> list[T]:
         file: TextIO = ReadJson.open_file(file_json_name)
         if file:
             try:
                 with file as f:
-                    data: list[dict[str, str]] = load(f)
+                    data: list[dict[str, str | dict[str, str]]] = load(f)
             except Exception as e:
                 print(type(e))
             else:
-                return data
+                return TypeAdapter(list[model]).validate_python(data)
         return []
 
     @staticmethod
