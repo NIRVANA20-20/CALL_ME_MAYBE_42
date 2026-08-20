@@ -1,4 +1,4 @@
-from file_name import FileName
+from check_file import FileManager
 
 
 class Parsing:
@@ -6,6 +6,7 @@ class Parsing:
     def __init__(self, argv: list[str]) -> None:
         self.__argv: list[str] = argv
         self.__argc: int = len(argv)
+        self.file_manager: FileManager = FileManager()
         self.__check_args()
 
     def __check_args(self) -> None:
@@ -20,17 +21,10 @@ class Parsing:
     def __set_arg_value(self, option_name: str, value: str) -> None:
         match option_name:
             case "--functions_definition":
-                Parsing.__check_args_validation(
-                    FileName.FUNCTIONS_DEFINITION.value, value
-                )
+                self.file_manager.set_function_definition_file(value)
             case "--input":
-                Parsing.__check_args_validation(FileName.INPUT.value, value)
+                self.file_manager.set_input_file(value)
             case "--output":
-                Parsing.__check_args_validation(FileName.OUTPUT.value, value)
+                self.file_manager.set_output_file(value)
             case _:
                 raise ValueError(f"{option_name} is not valid flage")
-
-    @staticmethod
-    def __check_args_validation(path_valid: str, path_check: str) -> None:
-        if path_valid != path_check:
-            raise ValueError(f"thes path file {path_check} is not valid")

@@ -1,7 +1,18 @@
-from read_file import ReadJson
-from file_name import FileName
+from parsing import Parsing
+from llm_interaction_handler import FunctionCallHandler, PromptHandler
+import sys
 
-d = ReadJson.read_file(FileName.FUNCTIONS_DEFINITION.value)
+try:
+    p = Parsing(sys.argv[1:])
+    f = FunctionCallHandler()
+    pr = PromptHandler()
+    oo = f.creat_function_call()
+    s = pr.creat_prompt()
+    print(len(s))
+    for i in s:
+        print(i)
 
-
-print(d[0]["parameters"])
+    for o in oo:
+        print(o)
+except Exception as e:
+    print(e)
