@@ -1,5 +1,5 @@
 from parsing import Parsing
-from llm_interaction_handler import FunctionCallHandler, PromptHandler
+from handler import FunctionCallHandler, PromptHandler
 import sys
 
 try:
