@@ -1,18 +1,19 @@
 from parsing import Parsing
 from handler import FunctionCallHandler, PromptHandler
+from llm_interaction_handler import LLMInteractionHandler
 import sys
 
 try:
-    p = Parsing(sys.argv[1:])
-    f = FunctionCallHandler()
-    pr = PromptHandler()
-    oo = f.creat_function_call()
-    s = pr.creat_prompt()
-    print(len(s))
-    for i in s:
-        print(i)
+    parser: Parsing = Parsing(sys.argv[1:])
+    func_handler: FunctionCallHandler = FunctionCallHandler()
+    prompt_handler: PromptHandler = PromptHandler()
+    function_call = func_handler.creat_function_call()
+    prompt = prompt_handler.creat_prompt()
+    llm_interaction: LLMInteractionHandler = LLMInteractionHandler(
+        function_call, prompt
+    )
+    llm_interaction.get_all_function_name()
 
-    for o in oo:
-        print(o)
+
 except Exception as e:
     print(e)

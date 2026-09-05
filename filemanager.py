@@ -65,12 +65,12 @@ class FileManager:
                 data: list[dict[str, str | dict[str, str]]] = load(f)
             if data:
                 try:
-                    data_return: list[T] = TypeAdapter(list[model]).validate_python(
+                    object: list[T] = TypeAdapter(list[model]).validate_python(
                         data
                     )  # data return
                 except ValidationError as e:
                     raise ValidationError(e)
-                return data_return
+                return object
         return []
 
     @staticmethod
