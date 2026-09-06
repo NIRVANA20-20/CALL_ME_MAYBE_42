@@ -27,3 +27,10 @@ class PromptToLlm(str, Enum):
     {FUNCTIONS}
     {
         name: \""""
+
+    GET_PRRAMETERS_FUNCTION = """
+    Pick the single function that best matches the
+            request and answer with a JSON function call.
+            Available functions: {FUNCTIONS}
+            Request: {PROMPT}
+            Answer: """

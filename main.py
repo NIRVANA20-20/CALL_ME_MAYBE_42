@@ -1,9 +1,12 @@
+from llm_sdk import Small_LLM_Model
 from parsing import Parsing
 from handler import FunctionCallHandler, PromptHandler
 from llm_interaction_handler import LLMInteractionHandler
+from model import Model
 import sys
 
 try:
+    model: Model | None = Model().set_model()
     parser: Parsing = Parsing(sys.argv[1:])
     func_handler: FunctionCallHandler = FunctionCallHandler()
     prompt_handler: PromptHandler = PromptHandler()
@@ -12,6 +15,7 @@ try:
     llm_interaction: LLMInteractionHandler = LLMInteractionHandler(
         function_call, prompt
     )
+
     llm_interaction.get_all_function_name()
 
 
