@@ -1,4 +1,5 @@
 from finite_state_machine import GuideModel
+from gen_args_function import GenerateArgFunction
 from prompt import Prompt
 from funcionCall import FunctionCall
 from model import Model
@@ -19,6 +20,9 @@ class LLMInteractionHandler:
         self.gen_function: GenerateFunctionName = GenerateFunctionName(
             self.join_all_function_call(), self.guider
         )
+        self.gen_arg: GenerateArgFunction = GenerateArgFunction(
+            self.join_all_function_call()
+        )
 
     def join_all_function_call(self) -> str:
         function_call: str = "\n".join(
@@ -33,9 +37,17 @@ class LLMInteractionHandler:
             valid_token.append(tokens)
         return valid_token
 
+    def get_function(self, function_name: str) -> FunctionCall | None:
+        for func in self.function_calls:
+            if func.name == function_name:
+                return func
+        return None
+
     def get_all_function_name(self) -> None:
         for prompt in self.prompts:
-            print(self.gen_function.get_function_name(prompt.prompt))
+            function: str = self.gen_function.get_function_name(prompt.prompt)
+            func: FunctionCall | None = self.get_function(function)
+            self.gen_arg.gen_parameters_function(func, prompt.prompt)
 
     def get_args_of_function(
         self, function_name: str

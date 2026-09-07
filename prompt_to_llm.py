@@ -29,8 +29,7 @@ class PromptToLlm(str, Enum):
         name: \""""
 
     GET_PRRAMETERS_FUNCTION = """
-    Pick the single function that best matches the
-            request and answer with a JSON function call.
+            get only the parameters from prompt by respect the function prototype
             Available functions: {FUNCTIONS}
             Request: {PROMPT}
             Answer: """
