@@ -46,8 +46,7 @@ class LLMInteractionHandler:
     def get_all_function_name(self) -> None:
         for prompt in self.prompts:
             function: str = self.gen_function.get_function_name(prompt.prompt)
-            func: FunctionCall | None = self.get_function(function)
-            self.gen_arg.gen_parameters_function(func, prompt.prompt)
+            print(function)
 
     def get_args_of_function(
         self, function_name: str

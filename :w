@@ -1,0 +1,14 @@
+from enum import Enum, auto
+
+
+class StateGen:
+    START = auto()
+    SIGN = auto()
+    INTEGER = auto()
+    MARK = auto()
+    DECIMAL = auto()
+
+
+class FinitStateMachineNumber:
+    def __init__(self) -> None:
+        pass

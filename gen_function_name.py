@@ -20,7 +20,7 @@ class GenerateFunctionName:
         result: list[int] = []
         head: int | None = None
         while True:
-            valid: list[int] = self.guider.get_the_valid_tokens(head)
+            valid: list[int] = self.guider.get_the_valid_tokens(result)
             if not valid:
                 break
             logits = self.__mask_invalid_token(tokens + result, valid)

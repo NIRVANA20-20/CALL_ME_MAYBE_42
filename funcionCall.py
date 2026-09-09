@@ -20,6 +20,6 @@ class FunctionCall(BaseModel):
             f"{name}: {type.type}" for name, type in self.parameters.items()
         )
         return (
-            f"def {self.name}({params}) -> {self.returns.type}: \n "
-            + f"   description: {self.description}"
+            f"{self.name}({params}) -> {self.returns.type}, \n "
+            + f'"description": {self.description}'
         )
