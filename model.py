@@ -1,14 +1,14 @@
 from llm_sdk import Small_LLM_Model
 import torch
 from json import load
-from typing import Self
+from typing import TypeVar
 
-
+Tmodel = TypeVar("Tmodel", bound="Model")
 class Model:
-    _instance: Self | None = None
+    _instance: Tmodel | None = None
     model: Small_LLM_Model | None = None
 
-    def __new__(cls) -> Self:
+    def __new__(cls) -> Tmodel:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance

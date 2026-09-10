@@ -1,15 +1,15 @@
 import os
-from typing import TextIO, TypeVar, Self
+from typing import TextIO, TypeVar
 from pydantic import BaseModel, TypeAdapter, ValidationError
 from json import load
 
 T = TypeVar("T", bound=BaseModel)
-
+Tfilemanager = TypeVar("Tfilemanager", bound="FileManager")
 
 class FileManager:
-    _instense: Self | None = None
+    _instense: Tfilemanager | None = None
 
-    def __new__(cls) -> Self:
+    def __new__(cls) -> Tfilemanager:
         if cls._instense is None:
             cls._instense = super().__new__(cls)
         return cls._instense

@@ -1,6 +1,6 @@
 from filemanager import FileManager
 from prompt import Prompt
-from funcionCall import FunctionCall
+from functionCall import FunctionCall
 
 
 class Handler:
@@ -9,15 +9,15 @@ class Handler:
 
 
 class FunctionCallHandler(Handler):
-    def creat_function_call(self) -> list[FunctionCall]:
+    def creat_function_call(self) -> dict[str, FunctionCall]:
         data: list[FunctionCall] = FileManager.read_file(
             self.file_manager.file_functions_definition,
             FunctionCall,
         )
-        list_funcall: list[FunctionCall] = []
+        all_funcall: dict[str, FunctionCall] = dict()
         for fun in data:
-            list_funcall.append(fun)
-        return list_funcall
+            all_funcall[fun.name] = fun
+        return all_funcall
 
 
 class PromptHandler(Handler):

@@ -1,4 +1,4 @@
-from funcionCall import FunctionCall
+from functionCall import FunctionCall
 from parsing import Parsing
 from handler import FunctionCallHandler, PromptHandler
 from llm_interaction_handler import LLMInteractionHandler

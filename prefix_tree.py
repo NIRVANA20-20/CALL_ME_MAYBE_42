@@ -2,12 +2,6 @@ from enum import Enum
 from collections.abc import Generator
 
 
-class StateTok(Enum):
-    START = [""]
-    SIGN = ["-", "+", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
-    INTEGER = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "."]
-    FRACTION = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
-    END = [None]
 
 
 class TrieNode:

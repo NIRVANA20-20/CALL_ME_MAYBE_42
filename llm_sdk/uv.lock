@@ -195,6 +195,7 @@ dependencies = [
     { name = "tqdm" },
     { name = "typer-slim" },
     { name = "typing-extensions" },
+    { name = "typing" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/d9/0e/e73927175162b8a4702b9f59268860f441fbe037c3960b1b6791eeb1deb7/huggingface_hub-1.4.0.tar.gz", hash = "sha256:dd8ca29409be10f544b624265f7ffe13a1a5c3f049f493b5dc9816ef3c6bd57b", size = 641608, upload-time = "2026-02-04T13:48:55.341Z" }
 wheels = [

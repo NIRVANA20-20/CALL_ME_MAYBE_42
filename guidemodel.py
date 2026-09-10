@@ -43,9 +43,10 @@ class GuideModel:
             for item in row[1:]:
                 head = self.__get_children(head, item)
 
-    def __get_object(self, value: list[int], head: TokensValid) -> TokensValid:
+    def __get_object(self, value: list[int]) -> TokensValid:
         if len(value) == 1:
-            return head
+            return self.__add_or_get_head(value[0])
+
         head_token: TokensValid = self.__add_or_get_head(value[0])
         for token in value[1:]:
             head_token = head_token.children[token]
@@ -54,6 +55,5 @@ class GuideModel:
     def get_the_valid_tokens(self, token_ids: list[int] | None) -> list[int]:
         if not token_ids:
             return [value for value, _ in self.head_tokens.children.items()]
-        head: TokensValid = self.__get_head(token_ids[0])
-        head_token: TokensValid = self.__get_object(token_ids, head)
+        head_token: TokensValid = self.__get_object(token_ids)
         return [key for key, _ in head_token.children.items()]
