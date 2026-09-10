@@ -22,5 +22,5 @@ class FunctionCall(BaseModel):
         )
         return (
             f"{self.name}({params}) -> {self.returns.type_value}, \n "
-            + f'"description": {self.description}'
+            + f'        "description": {self.description}'
         )

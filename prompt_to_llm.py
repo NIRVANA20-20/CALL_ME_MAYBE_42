@@ -29,32 +29,27 @@ class PromptToLlm(str, Enum):
         name: \""""
 
     GET_PRRAMETERS_FUNCTION = """
-    You are a function argument extraction assistant.
+        You are a function-calling parameter extraction model.
 
-    Extract the number values required by the function from the user's request.
+        Your task is to extract the parameters required by the selected function from the user's request.
 
-    Rules:
+        ## RULES
 
-    1. Return ONLY a valid JSON object.
-    2. Use the exact parameter names from the function.
-    3. Values MUST be numbers.
-    4. Do not invent or guess values.
-    5. If a number is missing, return `null`.
-    6. Do not return explanations or extra text.
+        1. Generate ONLY the parameters as valid JSON.
+        2. Do NOT generate the function name.
+        3. Use ONLY parameters defined in the function definition.
+        4. Extract parameter values directly from the user's request.
+        5. Do NOT invent values.
 
-
-    Exemples:
-    {
-        "prompt": "what is the sum of 4 and 3?",
-        "function": "fn_add_numbers(a: number, b: number)",
-        "description": "Add two numbers together and return their sum.",
-        "arguments": {
-            "a": 4,
-            "b": 3,
+        Examples:
+       
+        Answer: {
+            "prompt": "What is the sum of 4 and 3?",
+            "function": "fn_add_numbers(a: number, b: number)",
+            "description": "Add two numbers together and return their sum.",
+            "arguments": "{ "a": 4.0, "b": 3.0}
         }
-    }
-
-    Answer: {
-        "prompt": {PROMPT},
-        "function": {FUNCTION},
-        "arguments": {ARGUMENTS}"""
+        Answer: {
+            "prompt": "{USER_PROMPT}",
+            "function": "{FUNCTION}",
+            "arguments": "{"a": """
