@@ -49,7 +49,15 @@ class PromptToLlm(str, Enum):
             "description": "Add two numbers together and return their sum.",
             "arguments": "{ "a": 4.0, "b": 3.0}
         }
+
+        Answer: {
+            "prompt": "Greet shrek",
+            "function": "greet(name: string)",
+            "description": "Generate a greeting message for a person by name.",
+            "arguments": "{ "name": "shrek"}
+        }
+
         Answer: {
             "prompt": "{USER_PROMPT}",
             "function": "{FUNCTION}",
-            "arguments": "{"a": """
+            "arguments":  {ARGUMENTS} """
