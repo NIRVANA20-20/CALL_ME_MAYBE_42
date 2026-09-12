@@ -4,6 +4,8 @@ from gen_function_name import GenerateFunctionName
 from prompt import Prompt
 from functionCall import FunctionCall, ParameterFunctionCall
 from model import Model
+import json
+
 
 
 class LLMInteractionHandler:
@@ -14,13 +16,20 @@ class LLMInteractionHandler:
         self.prompts: list[Prompt] = prompts
         self.model: Model = Model()
         self.gen_function: GenerateFunctionName = GenerateFunctionName(
-            self.functions_call 
+            self.functions_call, self.model
         )
-        self.gen_arg: GenerateArgFunction = GenerateArgFunction()
+        self.gen_arg: GenerateArgFunction = GenerateArgFunction(self.model)
 
 
-    def get_all_function_name(self) -> None:
+    def get_all_function_name(self) -> list[dict[str, int | float | str | bool]]:
+        return_val: list[dict[str, int | float | str | bool]] = list()
         for prompt in self.prompts:
-            function: str = self.gen_function.get_function_name(prompt.prompt)
-            print(self.gen_arg(self.functions_call[function], prompt.prompt))
+            generate_result: dict[str, int | float | str | bool] = dict()
+            generate_result["prompt"] = prompt.prompt
+            function_name: str = self.gen_function.get_function_name(prompt.prompt)
+            generate_result["name"] = function_name
+            generate_result["parameters"] = self.gen_arg(self.functions_call[function_name], prompt.prompt)
+            return_val.append(generate_result)
+            print(json.dumps(generate_result))
+        return return_val
 

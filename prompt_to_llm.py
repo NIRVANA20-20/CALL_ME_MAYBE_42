@@ -36,28 +36,25 @@ class PromptToLlm(str, Enum):
         ## RULES
 
         1. Generate ONLY the parameters as valid JSON.
-        2. Do NOT generate the function name.
-        3. Use ONLY parameters defined in the function definition.
-        4. Extract parameter values directly from the user's request.
-        5. Do NOT invent values.
+        2. Use ONLY parameters defined in the function definition.
+        3. Extract parameter values directly from the user's request.
+        4. Do NOT invent values.
 
         Examples:
        
         Answer: {
-            "prompt": "What is the sum of 4 and 3?",
-            "function": "fn_add_numbers(a: number, b: number)",
-            "description": "Add two numbers together and return their sum.",
-            "arguments": "{ "a": 4.0, "b": 3.0}
-        }
-
-        Answer: {
             "prompt": "Greet shrek",
             "function": "greet(name: string)",
             "description": "Generate a greeting message for a person by name.",
-            "arguments": "{ "name": "shrek"}
+            "arguments": "{"name": "shrek"}
         }
 
         Answer: {
+            "prompt": "Replace all vowels in 'Programming is fun' with asterisks"
+            "name": "fn_substitute_string_with_regex",
+            "description": "Replace all occurrences matching a regex pattern in a string.",
+            "arguments": {"source_string": "Programming is fun", "regex": "[aeiou]", "replacement": "*"},
+        Answer: {
             "prompt": "{USER_PROMPT}",
             "function": "{FUNCTION}",
-            "arguments":  {ARGUMENTS} """
+            "arguments": {ARGUMENTS}"""

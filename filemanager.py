@@ -51,10 +51,8 @@ class FileManager:
             )  # permissions denied
 
     @classmethod
-    def write_to_file(cls, path: str) -> None:
-        file: TextIO = FileManager.open_file_to_write(path)
-        if file:
-            FileManager.__can_write(path)
+    def write_to_file(cls) -> None:
+        file: TextIO = FileManager.open_file_to_write(self.output_file_path)
         pass
 
     @classmethod
@@ -81,4 +79,5 @@ class FileManager:
 
     @staticmethod
     def open_file_to_write(path: str) -> TextIO:
+        FileManager.__can_write(path)
         return open(path, "w")

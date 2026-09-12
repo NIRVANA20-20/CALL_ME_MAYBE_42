@@ -2,11 +2,9 @@ from functionCall import FunctionCall
 from parsing import Parsing
 from handler import FunctionCallHandler, PromptHandler
 from llm_interaction_handler import LLMInteractionHandler
-from model import Model
 import sys
 
 
-model: Model | None = Model().set_model()
 parser: Parsing = Parsing(sys.argv[1:])
 func_handler: FunctionCallHandler = FunctionCallHandler()
 prompt_handler: PromptHandler = PromptHandler()
@@ -17,3 +15,5 @@ llm_interaction.get_all_function_name()
 
 # llm_interaction.gen_arg.gen_parameters_function(function_call[0], prompt[0].prompt)
 # llm_interaction.gen_arg.gen_numbers()
+
+

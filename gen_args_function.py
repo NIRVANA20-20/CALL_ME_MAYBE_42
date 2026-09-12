@@ -1,33 +1,25 @@
-
-
-from model import Model
-from enum import Enum, auto
-from functionCall import FunctionCall
 from typing import TypeAlias, TypeVar, Callable, Generator, Literal, Iterator
-import numpy
-from collections.abc import Callable
+from gen_state import GenState, StateGenNumber, StateGenString
+from gen_prompt_to_llm import PromptLlm
+from functionCall import FunctionCall
 from prompt_to_llm import PromptToLlm
+from model import Model
+import numpy
 
-ArgType: TypeAlias = int | float | str
+ArgType: TypeAlias = int | float | str | bool
 TypeValue = Literal["number", "string", "boolean", "integer"]
 T = TypeVar("T")
 
-class StateGen(Enum):
-    START = auto()
-    SIGN = auto()
-    INTEGER = auto()
-    DECIMAL = auto()
-    END = auto()
-
 class GenerateArgFunction:
 
-    def __init__(self) -> None:
-        self.model: Model =  Model()
+    def __init__(self, model: Model) -> None:
+        self.model: Model = model 
         self.all_ids: list[int]
-        self.state: StateGen = StateGen.START
         self.function_call: FunctionCall
         self.prompt: str
         self.__gen_result: dict(str, float | int | str | bool)
+        self.promptllm: PromptLlm = PromptLlm(self.model)
+        self.state_gen: GenState = GenState(self.model)
 
     def __call__(self, function_call: FunctionCall, prompt: str) -> ArgType:
         self.function_call = function_call
@@ -36,112 +28,7 @@ class GenerateArgFunction:
         self.all_ids = list()
         return self.generate_arg()
 
-    def __get_tokens_ids_prompt(self, current_name: str, current_type: str) -> list[int]:
-
-        def __get_arguments_format() -> str:
-            res: list[str] = list("{ ")
-            prefix_arg: str
-            for arg_name, arg_value in self.__gen_result.items():
-                prefix_arg = '"' if isinstance(arg_value, str) else str()
-                res.append(f'"{arg_name}": {prefix_arg}{arg_value},  ')
-            if_str: str = '"' if current_type == "string" else str()
-            res.append(f'"{current_name}": {if_str}')
-            return "".join(res)
-        
-        tokens: list[int] = self.model.ft_encode(
-            PromptToLlm.GET_PRRAMETERS_FUNCTION.value.replace(
-                "{FUNCTION}", str(self.function_call)
-            ).replace("{USER_PROMPT}", self.prompt).replace("{ARGUMENTS}", __get_arguments_format())
-        )
-
-        return tokens
-    
-    def __get_argument_number(self, name_arg: str, arg_type: str, type_argument: type(T)) -> T:
-        argument_gen: str = ""
-        self.all_ids = self.__get_tokens_ids_prompt(name_arg, arg_type)
-        self.state = StateGen.START
-        while True:
-            self.__set_state_arg(argument_gen)
-            if self.state == StateGen.END:
-                if argument_gen.endswith(","):
-                    index: int = argument_gen.index(",")
-                    argument_gen = argument_gen[:index]
-                    break
-            logits: list[float] = self.__mask_invalid_token(self.all_ids, self.__get_valid_token())
-            new_token_id: int = int(numpy.argmax(logits))
-            self.all_ids.append(new_token_id)
-            argument_gen += self.model.ft_decode([new_token_id])
-            print(argument_gen)
-            print(self.model.ft_decode(self.all_ids))
-
-        return type_argument(argument_gen)
-
-    def __get_argument_string(self, name_arg: str, arg_type: str, type_argument: type(T)) -> T:
-        argument_gen: str = ""
-        self.all_ids = self.__get_tokens_ids_prompt(name_arg, arg_type)
-        while True:
-            logits: list[float] = self.__mask_invalid_token(self.all_ids, [])
-            new_token_id: int = int(numpy.argmax(logits))
-            self.all_ids.append(new_token_id)
-            argument_gen += self.model.ft_decode([new_token_id])
-            if argument_gen.endswith('"'):
-                break
-            print(argument_gen)
-            print(self.model.ft_decode(self.all_ids))
-        return type_argument(argument_gen)
-
-
-
-    def __set_state_arg(self, current_gen: str) -> None:
-        
-        if not current_gen:
-            return
-
-        for c in current_gen:
-            match self.state:
-                case StateGen.START:
-                    if c in "+-":
-                        self.state = StateGen.SIGN
-                    elif c in "0123456789":
-                        self.state = StateGen.INTEGER
-                case StateGen.SIGN:
-                    self.state = StateGen.INTEGER
-                case StateGen.INTEGER:
-                    if c == ".":
-                        self.state = StateGen.DECIMAL
-                    elif c == ",":
-                        self.state = StateGen.END
-                case StateGen.DECIMAL:
-                    if c == ",":
-                        self.state = StateGen.END
-                case StateGen.END:
-                    return 
-
-    def __get_valid_token(self)-> Callable[[], list[int]]:
-        token_start: list[int] = [self.model.ft_encode(c)[0] for c in "+-0123456789"]
-        token_sign: list[int] = [self.model.ft_encode(c)[0] for c in "0123456789"]
-        token_integer: list[int] = [self.model.ft_encode(c)[0] for c in "0123456789.,"]
-        token_decimal: list[int] = [self.model.ft_encode(c)[0] for c in "0123456789,"]
-
-        def get_token():
-            nonlocal token_start
-            nonlocal token_sign
-            nonlocal token_integer
-            nonlocal token_decimal
-            match self.state:
-                case StateGen.START:
-                    return token_start
-                case StateGen.SIGN:
-                    return token_sign
-                case StateGen.INTEGER:
-                    return token_integer
-                case StateGen.DECIMAL:
-                    return token_decimal
-                case StateGen.END:
-                    return []
-        return get_token()
-                
-    def generate_arg(self) -> ArgType:
+    def generate_arg(self) -> dict[str, ArgType]:
 
         for name, type_n in self.__yield_arg_type():
             match type_n:
@@ -151,15 +38,56 @@ class GenerateArgFunction:
                     self.__gen_result[name] = self.__get_argument_number(name, type_n, int)
                 case "string":
                     self.__gen_result[name] = self.__get_argument_string(name, type_n, str)
+        return self.__gen_result
+    
+    def __get_promptllm_ids(self, name_arg: str, arg_type: str) -> list[int]:
+        return self.promptllm(name_arg, arg_type, str(self.function_call), self.prompt, self.__gen_result)
 
-        return ""
+    #*******************generate number parameters********************
+    
+    def __get_argument_number(self, name_arg: str, arg_type: str, type_argument: type(T)) -> T:
+        state_number_gen: StateGenNumber = StateGenNumber.START
+        argument_gen: str = ""
+        self.all_ids = self.__get_promptllm_ids(name_arg, arg_type)
+        while True:
+            state_number_gen = self.state_gen.set_state_number(argument_gen, state_number_gen)
+            if state_number_gen == StateGenNumber.END:
+                if argument_gen.endswith(","):
+                    index: int = argument_gen.index(",")
+                    argument_gen = argument_gen[:index]
+                break
+            valid_token: list[int] = self.state_gen.get_valid_token(state_number_gen)
+            logits: list[float] = self.__mask_invalid_token(self.all_ids, valid_token)
+            new_token_id: int = int(numpy.argmax(logits))
+            self.all_ids.append(new_token_id)
+            argument_gen += self.model.ft_decode([new_token_id])
+        return type_argument(argument_gen)
+
+    #*******************generate string parameters********************
+
+    def __get_argument_string(self, name_arg: str, arg_type: str, type_argument: type(T)) -> T:
+        state_string_gen: StateGenString = StateGenString.START
+        argument_gen: str = ""
+        self.all_ids = self.__get_promptllm_ids(name_arg, arg_type)
+        while True:
+            state_string_gen = self.state_gen.set_state_string(argument_gen, state_string_gen)
+            if state_string_gen == StateGenString.END:
+                quote_index: int = argument_gen.index('"')
+                argument_gen = argument_gen[:quote_index]
+                break
+            logits: list[float] = self.model.ft_get_logits_from_input_ids(self.all_ids)
+            new_token_id: int = int(numpy.argmax(logits))
+            self.all_ids.append(new_token_id)
+            argument_gen += self.model.ft_decode([new_token_id])
+        return type_argument(argument_gen)
+
+
+    #********************TOOLS****************
 
     def __mask_invalid_token(
         self, tokens: list[int], valid_token: list[int]
     ) -> list[float]:
-        logits = self.model.ft_get_logits_from_input_ids(tokens)
-        if len(valid_token) == 0:
-            return logits
+        logits:list[float] = self.model.ft_get_logits_from_input_ids(tokens)
         for i in range(len(logits)):
             if i not in valid_token:
                 logits[i] = float("-inf")
