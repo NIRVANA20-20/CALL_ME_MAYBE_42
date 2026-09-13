@@ -2,6 +2,7 @@ from typing_extensions import override
 
 
 class TokensValid:
+
     def __init__(self, curent_token: None | int = None) -> None:
         self.curent_token: int | None = curent_token
         self.children: dict[int, "TokensValid"] = {}
@@ -12,8 +13,8 @@ class TokensValid:
             return value.curent_token == self.curent_token
         return False
 
-
 class GuideModel:
+
     def __init__(self, tokens_valid: list[list[int]]) -> None:
         self.tokens_valid: list[list[int]] = tokens_valid
         self.head_tokens: TokensValid = TokensValid()

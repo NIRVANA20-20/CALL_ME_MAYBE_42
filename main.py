@@ -11,7 +11,7 @@ prompt_handler: PromptHandler = PromptHandler()
 function_call = func_handler.creat_function_call()
 prompt = prompt_handler.creat_prompt()
 llm_interaction: LLMInteractionHandler = LLMInteractionHandler(function_call, prompt)
-llm_interaction.get_all_function_name()
+llm_interaction.writeFunctionResult()
 
 # llm_interaction.gen_arg.gen_parameters_function(function_call[0], prompt[0].prompt)
 # llm_interaction.gen_arg.gen_numbers()

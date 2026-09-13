@@ -1,14 +1,17 @@
-from guidemodel import GuideModel
-from gen_args_function import GenerateArgFunction
-from gen_function_name import GenerateFunctionName
-from prompt import Prompt
 from functionCall import FunctionCall, ParameterFunctionCall
+from gen_function_name import GenerateFunctionName
+from gen_args_function import GenerateArgFunction
+from filemanager import FileManager
+from project_types import ArgType
+from guidemodel import GuideModel
+from prompt import Prompt
 from model import Model
 import json
 
 
 
 class LLMInteractionHandler:
+
     def __init__(
         self, functions_call: dict[str, FunctionCall], prompts: list[Prompt]
     ) -> None:
@@ -19,6 +22,7 @@ class LLMInteractionHandler:
             self.functions_call, self.model
         )
         self.gen_arg: GenerateArgFunction = GenerateArgFunction(self.model)
+        self.file_manager: FileManager = FileManager()
 
 
     def get_all_function_name(self) -> list[dict[str, int | float | str | bool]]:
@@ -32,4 +36,10 @@ class LLMInteractionHandler:
             return_val.append(generate_result)
             print(json.dumps(generate_result))
         return return_val
+
+    def writeFunctionResult(self) -> None:
+        prompts_result: list[dict[str, ArgType]] = self.get_all_function_name()
+        self.file_manager.write_to_file(prompts_result)
+
+
 

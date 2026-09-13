@@ -4,11 +4,13 @@ from functionCall import FunctionCall
 
 
 class Handler:
+
     def __init__(self) -> None:
         self.file_manager: FileManager = FileManager()
 
 
 class FunctionCallHandler(Handler):
+
     def creat_function_call(self) -> dict[str, FunctionCall]:
         data: list[FunctionCall] = FileManager.read_file(
             self.file_manager.file_functions_definition,
@@ -21,6 +23,7 @@ class FunctionCallHandler(Handler):
 
 
 class PromptHandler(Handler):
+
     def creat_prompt(self) -> list[Prompt]:
         data: list[Prompt] = FileManager.read_file(
             self.file_manager.input_prompt_file,

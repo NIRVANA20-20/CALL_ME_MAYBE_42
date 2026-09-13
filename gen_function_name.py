@@ -6,6 +6,7 @@ import numpy
 
 
 class GenerateFunctionName:
+
     def __init__(self, functions_call: dict[str, FunctionCall], model:Model) -> None:
         self.functions_call: list[FunctionCall]  = functions_call
         self.model: Model = model 

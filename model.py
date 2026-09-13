@@ -5,6 +5,7 @@ from typing import TypeVar
 
 
 class Model(Small_LLM_Model):
+
     def ft_encode(self, text: str) -> list[int]:
         token_ids: torch.Tensor = self.encode(text)
         list_token_ids: list[int] = token_ids.squeeze(0).tolist()

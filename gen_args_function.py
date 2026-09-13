@@ -1,14 +1,13 @@
-from typing import TypeAlias, TypeVar, Callable, Generator, Literal, Iterator
-from gen_state import GenState, StateGenNumber, StateGenString
+from typing import  Generator
+from project_types import ArgType, TypeValue, T
+from stats_enum import StateGenString, StateGenNumber
 from gen_prompt_to_llm import PromptLlm
 from functionCall import FunctionCall
 from prompt_to_llm import PromptToLlm
+from gen_state import GenState
 from model import Model
 import numpy
 
-ArgType: TypeAlias = int | float | str | bool
-TypeValue = Literal["number", "string", "boolean", "integer"]
-T = TypeVar("T")
 
 class GenerateArgFunction:
 
@@ -17,7 +16,7 @@ class GenerateArgFunction:
         self.all_ids: list[int]
         self.function_call: FunctionCall
         self.prompt: str
-        self.__gen_result: dict(str, float | int | str | bool)
+        self.__gen_result: dict(str, ArgType)
         self.promptllm: PromptLlm = PromptLlm(self.model)
         self.state_gen: GenState = GenState(self.model)
 
@@ -38,6 +37,8 @@ class GenerateArgFunction:
                     self.__gen_result[name] = self.__get_argument_number(name, type_n, int)
                 case "string":
                     self.__gen_result[name] = self.__get_argument_string(name, type_n, str)
+                case "boolean":
+                    self.__gen_result[name] = self.__get_argument_string(name, type_n, bool)
         return self.__gen_result
     
     def __get_promptllm_ids(self, name_arg: str, arg_type: str) -> list[int]:
@@ -80,7 +81,23 @@ class GenerateArgFunction:
             self.all_ids.append(new_token_id)
             argument_gen += self.model.ft_decode([new_token_id])
         return type_argument(argument_gen)
+    
 
+    #*******************generate boolean parameters********************
+
+    def __get_argument_boolean(self, name_arg: str, arg_type: str, type_argument: type(T)) -> T:
+        argument_gen: str = ""
+        self.all_ids = self.__get_promptllm_ids(name_arg, arg_type)
+        true_false: list[str] = ["True", "False"]
+        true_false_ids: list[int] = self.model.ft_encode(true_false)
+        while True:
+            if argument_gen in ["True", "False"]:
+                break
+            logits: list[float] = self.__mask_invalid_token(self.all_ids, true_false_ids)
+            new_token_id: int = int(numpy.argmax(logits))
+            self.all_ids.append(new_token_id)
+            argument_gen += self.model.ft_decode([new_token_id])
+        return type_argument(argument_gen)
 
     #********************TOOLS****************
 

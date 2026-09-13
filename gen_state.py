@@ -1,22 +1,10 @@
 from typing import TypeAlias, TypeVar, Callable, Generator, Literal, Iterator
+from stats_enum import StateGenString, StateGenNumber
 from gen_prompt_to_llm import PromptLlm
-from enum import Enum, auto
 from model import Model
 import numpy
-
 T = TypeVar("T")
 
-class StateGenNumber(Enum):
-    START = auto()
-    SIGN = auto()
-    INTEGER = auto()
-    DECIMAL = auto()
-    END = auto()
-
-class StateGenString(Enum):
-    START = auto()
-    BODY = auto()
-    END = auto()
 
 
 class GenState:
@@ -55,7 +43,7 @@ class GenState:
             case StateGenString.START:
                 return StateGenString.BODY
             case StateGenString.BODY:
-                if current_gen.endswith('"'):
+                if '"' in current_gen:
                     return StateGenString.END
             case StateGenString.END:
                 return

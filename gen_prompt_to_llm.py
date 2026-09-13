@@ -4,6 +4,7 @@ from prompt_to_llm import PromptToLlm
 ArgType: TypeAlias = int | float | str | bool
 
 class PromptLlm:
+
     def __init__(self, model:Model) -> None:
         self.model: Model = model
         self.function_prototype: str
