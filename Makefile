@@ -1,16 +1,15 @@
 .PHONY: install run debug clean lint lint-strict
 
-PYTHON := python
+UV := uv
+PYTHON := $(UV) run python
 SRC := src
 
 install:
-	uv sync
+	$(UV) sync --all-packages
 
 run:
-	uv run -m $(SRC)
+	$(PYTHON) -m $(SRC)
 
-debug:
-	uv run $(PYTHON) -m pdb src/__main__.py
 
 clean:
 	rm -rf __pycache__ .mypy_cache
@@ -19,9 +18,9 @@ clean:
 	find . -type d -name '.mypy_cache' -exec rm -rf {} +
 
 lint:
-	uv run flake8 $(SRC)
-	uv run mypy $(SRC) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	$(UV) run flake8 $(SRC)
+	$(UV) run mypy $(SRC) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	uv run mypy $(SRC) --strict
-	uv run flake8 $(SRC)
+	$(UV) run mypy $(SRC) --strict
+	$(UV) run flake8 $(SRC)
