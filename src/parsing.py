@@ -1,4 +1,4 @@
-from filemanager import FileManager
+from .filemanager import FileManager
 
 
 class Parsing:

@@ -1,7 +1,7 @@
-from model import Model
-from prompt_to_llm import PromptToLlm
-from guidemodel import GuideModel
-from functionCall import FunctionCall
+from .model import Model
+from .prompt_to_llm import PromptToLlm
+from .guidemodel import GuideModel
+from .functionCall import FunctionCall
 import numpy
 
 
@@ -14,19 +14,21 @@ class GenerateFunctionName:
         guider: Guide model for constraining valid tokens.
     """
 
-    def __init__(self, functions_call: dict[str, FunctionCall], model:Model) -> None:
+    def __init__(
+        self, functions_call: dict[str, FunctionCall], model: Model
+    ) -> None:  # Initialize the function name generator
         """Initialize the function name generator.
 
         Args:
-            functions_call: Dictionary mapping function names to FunctionCall objects.
+            functions_call: Dictionary mapping function names to FunctionCall
+            objects.
             model: The language model instance.
         """
-        self.functions_call: list[FunctionCall]  = functions_call
-        self.model: Model = model 
+        self.functions_call: dict[str, FunctionCall] = functions_call
+        self.model: Model = model
         self.guider: GuideModel = GuideModel(
             self.__get_valid_tokens_function_name()
         )  # guider
-
 
     def __get_tokens_ids_prompt(self, prompt: str) -> list[int]:
         """Get token IDs for the function name prompt.

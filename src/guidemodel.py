@@ -32,6 +32,7 @@ class TokensValid:
             return value.curent_token == self.curent_token
         return False
 
+
 class GuideModel:
     """Constrained token generation guide using a tree of valid token sequences.
 
@@ -68,7 +69,7 @@ class GuideModel:
 
     def __get_children(
         self, head: TokensValid, children_value: int
-    ) -> TokensValid:
+    ) -> TokensValid:  # get children
         """Get or create a child token node.
 
         Args:

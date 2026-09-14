@@ -1,6 +1,6 @@
-from filemanager import FileManager
-from prompt import Prompt
-from functionCall import FunctionCall
+from .filemanager import FileManager
+from .prompt import Prompt
+from .functionCall import FunctionCall
 
 
 class Handler:

@@ -1,4 +1,6 @@
-from project_types import T_B, Tfilemanager, ArgType
+from typing_extensions import Self
+
+from .project_types import T_B, ArgType
 from pydantic import TypeAdapter, ValidationError
 from typing import TextIO
 from json import load, dump
@@ -6,7 +8,8 @@ import os
 
 
 class FileManager:
-    """Singleton file manager for handling file operations (read/write) with validation.
+    """Singleton file manager for handling file operations (read/write) with
+    validation.
 
     Attributes:
         output_file_path: Path to the output file.
@@ -14,9 +17,9 @@ class FileManager:
         file_functions_definition: Path to the functions definition file.
     """
 
-    _instense: Tfilemanager | None = None
+    _instense: Self | None = None
 
-    def __new__(cls) -> Tfilemanager:
+    def __new__(cls) -> Self:
         """Create or return the singleton instance.
 
         Returns:
@@ -176,7 +179,7 @@ class FileManager:
         return open(path, "w")
 
     @staticmethod
-    def create_directory(path: str) -> str:
+    def create_directory(path: str) -> None:
         """Create a directory and all parent directories.
 
         Args:
@@ -186,4 +189,3 @@ class FileManager:
             The directory path that was created.
         """
         os.makedirs(path, exist_ok=True)
-        return path

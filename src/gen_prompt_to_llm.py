@@ -1,7 +1,7 @@
-from typing import TypeAlias
-from model import Model
-from prompt_to_llm import PromptToLlm
-ArgType: TypeAlias = int | float | str | bool
+from .project_types import ArgType
+from .model import Model
+from .prompt_to_llm import PromptToLlm
+
 
 class PromptLlm:
     """Generate LLM prompts for extracting function parameters.
@@ -13,7 +13,7 @@ class PromptLlm:
         pre_value: Previously generated argument values.
     """
 
-    def __init__(self, model:Model) -> None:
+    def __init__(self, model: Model) -> None:
         """Initialize the prompt generator.
 
         Args:
@@ -22,9 +22,16 @@ class PromptLlm:
         self.model: Model = model
         self.function_prototype: str
         self.prompt: str
-        self.pre_value: dict(str, ArgType)
+        self.pre_value: dict[str, ArgType]
 
-    def __call__(self, current_name: str, current_type: str, function_prototype: str, prompt: str, pre_value: dict[str, ArgType]) -> list[int]:
+    def __call__(
+        self,
+        current_name: str,
+        current_type: str,
+        function_prototype: str,
+        prompt: str,
+        pre_value: dict[str, ArgType],
+    ) -> list[int]:
         """Generate token IDs for parameter extraction prompt.
 
         Args:
@@ -42,8 +49,9 @@ class PromptLlm:
         self.pre_value = pre_value
         return self.__get_tokens_ids_prompt(current_name, current_type)
 
-
-    def __get_tokens_ids_prompt(self, current_name: str, current_type: str) -> list[int]:
+    def __get_tokens_ids_prompt(
+        self, current_name: str, current_type: str
+    ) -> list[int]:
         """Get token IDs for parameter extraction prompt.
 
         Args:
@@ -66,10 +74,12 @@ class PromptLlm:
             if_str: str = '"' if current_type == "string" else str()
             res.append(f'"{current_name}":{if_str}')
             return "".join(res)
-        
+
         tokens: list[int] = self.model.ft_encode(
             PromptToLlm.GET_PRRAMETERS_FUNCTION.value.replace(
-                "{FUNCTION}", self.function_prototype 
-            ).replace("{USER_PROMPT}", self.prompt).replace("{ARGUMENTS}", __get_arguments_format())
+                "{FUNCTION}", self.function_prototype
+            )
+            .replace("{USER_PROMPT}", self.prompt)
+            .replace("{ARGUMENTS}", __get_arguments_format())
         )
         return tokens

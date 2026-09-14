@@ -1,10 +1,8 @@
-from typing import TypeAlias, TypeVar, Callable, Generator, Literal, Iterator
-from stats_enum import StateGenString, StateGenNumber
-from gen_prompt_to_llm import PromptLlm
-from model import Model
-import numpy
-T = TypeVar("T")
+from typing import TypeVar
+from .stats_enum import StateGenString, StateGenNumber
+from .model import Model
 
+T = TypeVar("T")
 
 
 class GenState:
@@ -21,8 +19,10 @@ class GenState:
             model: The language model instance.
         """
         self.model: Model = model
-    
-    def set_state_number(self, current_gen: str, current_state: StateGenNumber) -> StateGenNumber:
+
+    def set_state_number(
+        self, current_gen: str, current_state: StateGenNumber
+    ) -> StateGenNumber:
         """Update state machine for numeric generation.
 
         Args:
@@ -53,10 +53,12 @@ class GenState:
                     if c == ",":
                         return StateGenNumber.END
                 case StateGenNumber.END:
-                    return
+                    return StateGenNumber.END
         return current_state
 
-    def set_state_string(self, current_gen: str, current_state: StateGenNumber) -> StateGenString:
+    def set_state_string(
+        self, current_gen: str, current_state: StateGenString
+    ) -> StateGenString:
         """Update state machine for string generation.
 
         Args:
@@ -74,10 +76,12 @@ class GenState:
                 if '"' in current_gen:
                     return StateGenString.END
             case StateGenString.END:
-                return
+                return StateGenString.END
         return current_state
-        
-    def get_valid_token(self, current_state: StateGenNumber) -> Callable[[], list[int]]:
+
+    def get_valid_token(
+        self, current_state: StateGenNumber
+    ) -> list[int]:  # valid tokens
         """Get valid tokens for the current generation state.
 
         Args:
@@ -86,11 +90,20 @@ class GenState:
         Returns:
             A callable that returns the list of valid token IDs.
         """
-        token_start: list[int] = [self.model.ft_encode(c)[0] for c in "+-0123456789"]
-        token_sign: list[int] = [self.model.ft_encode(c)[0] for c in "0123456789"]
-        token_integer: list[int] = [self.model.ft_encode(c)[0] for c in "0123456789.,"]
-        token_decimal: list[int] = [self.model.ft_encode(c)[0] for c in "0123456789,"]
-        def get_token():
+        token_start: list[int] = [
+            self.model.ft_encode(c)[0] for c in "+-0123456789"
+        ]  # token start
+        token_sign: list[int] = [
+            self.model.ft_encode(c)[0] for c in "0123456789"
+        ]  # token sign
+        token_integer: list[int] = [
+            self.model.ft_encode(c)[0] for c in "0123456789.,"
+        ]  # token sign
+        token_decimal: list[int] = [
+            self.model.ft_encode(c)[0] for c in "0123456789,"
+        ]  # token decimal
+
+        def get_token() -> list[int]:
             nonlocal token_start
             nonlocal token_sign
             nonlocal token_integer
@@ -106,5 +119,5 @@ class GenState:
                     return token_decimal
                 case StateGenNumber.END:
                     return []
-        return get_token()
 
+        return get_token()

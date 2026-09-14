@@ -1,11 +1,11 @@
 from llm_sdk import Small_LLM_Model
 import torch
 from json import load
-from typing import TypeVar
 
 
 class Model(Small_LLM_Model):
-    """Wrapper around Small_LLM_Model providing convenience methods for encoding and decoding."""
+    """Wrapper around Small_LLM_Model providing convenience methods for
+    encoding and decoding."""
 
     def ft_encode(self, text: str) -> list[int]:
         """Encode text to token IDs.
@@ -31,9 +31,7 @@ class Model(Small_LLM_Model):
         """
         return self.decode(list_ids)
 
-    def ft_get_logits_from_input_ids(
-        self, input_ids: list[int]
-    ) -> list[float]:
+    def ft_get_logits_from_input_ids(self, input_ids: list[int]) -> list[float]:
         """Get logits for the next token given input token IDs.
 
         Args:

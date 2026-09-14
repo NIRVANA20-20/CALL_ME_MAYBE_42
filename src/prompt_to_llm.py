@@ -6,7 +6,8 @@ class PromptToLlm(str, Enum):
 
     Attributes:
         GET_FUNCTION_NAME: Prompt template for selecting a function by name.
-        GET_PRRAMETERS_FUNCTION: Prompt template for extracting function parameters.
+        GET_PRRAMETERS_FUNCTION: Prompt template for extracting functions
+        parameters.
     """
 
     GET_FUNCTION_NAME = """
@@ -37,7 +38,8 @@ class PromptToLlm(str, Enum):
     GET_PRRAMETERS_FUNCTION = """
         You are a function-calling parameter extraction model.
 
-        Your task is to extract the parameters required by the selected function from the user's request.
+        Your task is to extract the parameters required by the selected
+        functionsfrom the user's request.
 
         ## RULES
 
@@ -47,7 +49,6 @@ class PromptToLlm(str, Enum):
         4. Do NOT invent values.
 
         Examples:
-       
         Answer: {
             "prompt": "Greet shrek",
             "function": "greet(name: string)",
@@ -56,10 +57,13 @@ class PromptToLlm(str, Enum):
         }
 
         Answer: {
-            "prompt": "Replace all vowels in 'Programming is fun' with asterisks"
+            "prompt": "Replace all vowels in 'Programming is fun'
+            with asterisks"
             "name": "fn_substitute_string_with_regex",
-            "description": "Replace all occurrences matching a regex pattern in a string.",
-            "arguments": {"source_string": "Programming is fun", "regex": "[aeiou]", "replacement": "*"},
+            "description": "Replace all occurrences matching a regex patterni
+            in a string.",
+            "arguments": {"source_string": "Programming is fun",
+            "regex": "[aeiou]", "replacement": "*"},
 
         Answer: {
             "prompt": "{USER_PROMPT}",

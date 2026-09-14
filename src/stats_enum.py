@@ -1,5 +1,6 @@
 from enum import Enum, auto
 
+
 class StateGenNumber(Enum):
     """State machine states for numeric generation.
 
@@ -10,11 +11,13 @@ class StateGenNumber(Enum):
         DECIMAL: Decimal point has been found.
         END: Generation is complete.
     """
+
     START = auto()
     SIGN = auto()
     INTEGER = auto()
     DECIMAL = auto()
     END = auto()
+
 
 class StateGenString(Enum):
     """State machine states for string generation.
@@ -24,6 +27,7 @@ class StateGenString(Enum):
         BODY: String body is being generated.
         END: Closing quote has been found.
     """
+
     START = auto()
     BODY = auto()
     END = auto()

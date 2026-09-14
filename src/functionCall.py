@@ -1,17 +1,17 @@
-from pydantic import BaseModel, Field
-from typing import Literal
-
 from typing_extensions import override
+from pydantic import BaseModel, Field
+from .project_types import TypeValue
 
 
 class ParameterFunctionCall(BaseModel):
     """Represents a parameter for a function call.
 
     Attributes:
-        type_value: The type of the parameter (number, string, boolean, or integer).
+        type_value: The type of the parameter:
+        (number, string, boolean, or integer).
     """
 
-    type_value: Literal["number", "string", "boolean", "integer"] = Field(alias="type")
+    type_value: TypeValue = Field(alias="type")  # TYPE VALUE
 
 
 class FunctionCall(BaseModel):
@@ -37,7 +37,8 @@ class FunctionCall(BaseModel):
             A string showing the function signature and description.
         """
         params = ", ".join(
-            f"{name}: {type_a.type_value}" for name, type_a in self.parameters.items()
+            f"{name}: {type_a.type_value}"
+            for name, type_a in self.parameters.items()  # parameters
         )
         return (
             f"{self.name}({params}) -> {self.returns.type_value}, \n "

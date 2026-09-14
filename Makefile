@@ -3,12 +3,13 @@
 UV := uv
 PYTHON := $(UV) run python
 SRC := src
+ARGS := --functions_definition data/input/functions_definition.json --input data/input/function_calling_tests.json --output data/output/function_calls.json
 
 install:
 	$(UV) sync --all-packages
 
 run:
-	$(PYTHON) -m $(SRC)
+	$(PYTHON) -m $(SRC) $(ARGS)
 
 
 clean:
