@@ -5,6 +5,7 @@ from .filemanager import FileManager
 from .project_types import ArgType
 from .prompt import Prompt
 from .model import Model
+import json
 
 
 class LLMInteractionHandler:

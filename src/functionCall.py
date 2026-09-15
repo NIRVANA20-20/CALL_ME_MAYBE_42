@@ -1,5 +1,5 @@
 from typing_extensions import override
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from .project_types import TypeValue
 
 
@@ -23,6 +23,8 @@ class FunctionCall(BaseModel):
         parameters: A dictionary of parameter names to their types.
         returns: The return type of the function.
     """
+
+    model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1)
     description: str = Field(min_length=1)

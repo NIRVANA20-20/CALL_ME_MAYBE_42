@@ -31,9 +31,9 @@ class FileManager:
 
     def __init__(self) -> None:
         """Initialize file paths for the FileManager."""
-        self.output_file_path: str
-        self.input_prompt_file: str
-        self.file_functions_definition: str
+        self.output_file_path: str = "data/output/function_calls.json"
+        self.input_prompt_file: str = "data/input/function_calling_tests.json"
+        self.file_functions_definition: str = "data/input/functions_definition.json"
 
     def set_output_file(self, path: str) -> None:
         """Set the output file path.
@@ -84,7 +84,7 @@ class FileManager:
         """
         exists = os.access(path, os.R_OK)
         if not exists:
-            raise FileNotFoundError(f"[{path}] Not found")
+            raise FileNotFoundError(f"{path} Not found")
 
     @staticmethod
     def __can_read(path: str) -> None:
@@ -99,7 +99,7 @@ class FileManager:
         can_read = os.access(path, os.F_OK)
         if not can_read:
             raise PermissionError(
-                f"[{path}] Permission denied to read file [{path}]"
+                f"{path} Permission denied to read file [{path}]"
             )  # permissions denied
 
     @staticmethod
@@ -115,7 +115,7 @@ class FileManager:
         can_write = os.access(path, os.W_OK)
         if not can_write:
             raise PermissionError(
-                f"Permission denied to write in file [{path}]"
+                f"Permission denied to write in file {path}"
             )  # permissions denied
 
     @classmethod
@@ -141,7 +141,7 @@ class FileManager:
                     object: list[T_B] = TypeAdapter(list[model]).validate_python(
                         data
                     )  # data return
-                except ValidationError as e:
+                except (ValidationError, TypeError) as e:
                     raise ValidationError(e)
                 return object
         return []

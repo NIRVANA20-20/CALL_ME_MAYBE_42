@@ -60,7 +60,7 @@ class PromptToLlm(str, Enum):
             "prompt": "Replace all vowels in 'Programming is fun'
             with asterisks"
             "name": "fn_substitute_string_with_regex",
-            "description": "Replace all occurrences matching a regex patterni
+            "description": "Replace all occurrences matching a regex pattern
             in a string.",
             "arguments": {"source_string": "Programming is fun",
             "regex": "[aeiou]", "replacement": "*"},

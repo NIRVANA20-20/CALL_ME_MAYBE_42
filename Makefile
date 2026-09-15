@@ -3,14 +3,12 @@
 UV := uv
 PYTHON := $(UV) run python
 SRC := src
-ARGS := --functions_definition data/input/functions_definition.json --input data/input/function_calling_tests.json --output data/output/function_calls.json
 
 install:
 	$(UV) sync --all-packages
 
 run:
-	$(PYTHON) -m $(SRC) $(ARGS)
-
+	$(UV) run python -m $(SRC)
 
 clean:
 	rm -rf __pycache__ .mypy_cache
@@ -19,9 +17,10 @@ clean:
 	find . -type d -name '.mypy_cache' -exec rm -rf {} +
 
 lint:
-	$(UV) run flake8 $(SRC)
-	$(UV) run mypy $(SRC) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	$(UV) run $(UV_FLAGS) flake8 $(SRC)
+	$(UV) run $(UV_FLAGS) mypy $(SRC) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	$(UV) run mypy $(SRC) --strict
-	$(UV) run flake8 $(SRC)
+	$(UV) run $(UV_FLAGS) mypy $(SRC) --strict
+	$(UV) run $(UV_FLAGS) flake8 $(SRC)
+

@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 
 class Prompt(BaseModel):
@@ -7,4 +7,7 @@ class Prompt(BaseModel):
     Attributes:
         prompt: The prompt text (must be non-empty).
     """
+
+    model_config = ConfigDict(extra="forbid")
+
     prompt: str = Field(min_length=1)

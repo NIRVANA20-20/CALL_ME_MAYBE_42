@@ -28,6 +28,9 @@ class Parsing:
         Raises:
             ValueError: If the number of arguments is not 6.
         """
+        if self.__argc == 1:
+            return
+
         if self.__argc != 6:
             raise ValueError("Wee have problem in input programme")
         i = 0
