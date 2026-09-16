@@ -2,7 +2,7 @@ from collections.abc import Generator
 from .project_types import ArgType, TypeValue, T
 from .stats_enum import StateGenString, StateGenNumber
 from .gen_prompt_to_llm import PromptLlm
-from .functionCall import FunctionCall
+from .function_definition import FunctionDefinitionModel
 from .gen_state import GenState
 from .model import Model
 import numpy
@@ -29,14 +29,14 @@ class GenerateArgFunction:
         """
         self.model: Model = model
         self.all_ids: list[int]
-        self.function_call: FunctionCall
+        self.function_call: FunctionDefinitionModel
         self.prompt: str
         self.__gen_result: dict[str, ArgType]
         self.promptllm: PromptLlm = PromptLlm(self.model)
         self.state_gen: GenState = GenState(self.model)
 
     def __call__(
-        self, function_call: FunctionCall, prompt: str
+        self, function_call: FunctionDefinitionModel, prompt: str
     ) -> dict[str, ArgType]:  # Generate arguments
         """Generate arguments for a function call.
 

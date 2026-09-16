@@ -1,33 +1,25 @@
-from .parsing import Parsing
-from .handler import FunctionCallHandler, PromptHandler
 from .llm_interaction_handler import LLMInteractionHandler
+
+from .prompt import Prompt
+from .functionCall import FunctionDefinitionModel
+from .parsing import Parsing
+from .model import Model
 from pydantic import ValidationError
 import sys
 
 
 def main() -> None:
     """Main entry point for CALL_ME_MAYBE_42 function calling system."""
-    #try:
+    model: Model = Model()
     parser: Parsing = Parsing(sys.argv)
-    parser.check_args()
-    func_handler: FunctionCallHandler = FunctionCallHandler()
-    prompt_handler: PromptHandler = PromptHandler()
-    function_call = func_handler.creat_function_call()
-    prompt = prompt_handler.creat_prompt()
+    functions_definition: dict[str, FunctionDefinitionModel] = (
+        parser.create_function_def()
+    )
+    prompts: list[Prompt] = parser.create_prompt()
     llm_interaction: LLMInteractionHandler = LLMInteractionHandler(
-        function_call, prompt
+        functions_definition, prompts, model
     )
     llm_interaction.writeFunctionResult()
-    #except PermissionError as e:
-    #    print(e)
-    #except ValidationError as e:
-    #    print(e)
-    #except FileNotFoundError as e:
-    #    print(e)
-    #except TypeError as e:
-    #    print(e)
-    #except ValueError as e:
-    #    print(e)
 
 
 if __name__ == "__main__":

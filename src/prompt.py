@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, RootModel
 
 
 class Prompt(BaseModel):
@@ -12,3 +12,7 @@ class Prompt(BaseModel):
 
     class ConfigDict:
         extra: str = "forbid"
+
+
+class PromptRootModel(RootModel[list[Prompt]]):
+    pass

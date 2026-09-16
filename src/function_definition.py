@@ -1,6 +1,4 @@
 from typing import TypeAlias
-
-from pydantic.root_model import RootModelRootType
 from typing_extensions import override
 from pydantic import BaseModel, Field, RootModel
 from .project_types import TypeValue
@@ -54,7 +52,8 @@ class FunctionDefinitionModel(BaseModel):
         )
 
 
-class FunctionDefinitionRootModel(RootModel[list[FunctionDefinitionModel]]): ...
+class FunctionDefinitionRootModel(RootModel[list[FunctionDefinitionModel]]):
+    pass
 
 
 class FunctionCallModel(BaseModel):
@@ -66,4 +65,5 @@ class FunctionCallModel(BaseModel):
         extra: str = "forbid"
 
 
-class FunctionCallRootModel(RootModel[list[FunctionCallModel]]): ...
+class FunctionCallRootModel(RootModel[list[FunctionCallModel]]):
+    pass

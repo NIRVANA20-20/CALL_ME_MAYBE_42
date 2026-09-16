@@ -1,7 +1,7 @@
 from .model import Model
 from .prompt_to_llm import PromptToLlm
 from .guidemodel import GuideModel
-from .functionCall import FunctionCall
+from .function_definition import FunctionDefinitionModel
 import numpy
 
 
@@ -15,7 +15,9 @@ class GenerateFunctionName:
     """
 
     def __init__(
-        self, functions_call: dict[str, FunctionCall], model: Model
+        self,
+        functions_definition: dict[str, FunctionDefinitionModel],
+        model: Model,  # model
     ) -> None:  # Initialize the function name generator
         """Initialize the function name generator.
 
@@ -24,7 +26,9 @@ class GenerateFunctionName:
             objects.
             model: The language model instance.
         """
-        self.functions_call: dict[str, FunctionCall] = functions_call
+        self.functions_definition: dict[str, FunctionDefinitionModel] = (
+            functions_definition
+        )
         self.model: Model = model
         self.guider: GuideModel = GuideModel(
             self.__get_valid_tokens_function_name()
@@ -55,7 +59,7 @@ class GenerateFunctionName:
             List of token sequences, one for each function name.
         """
         valid_token: list[list[int]] = []
-        for _, func in self.functions_call.items():
+        for _, func in self.functions_definition.items():
             tokens: list[int] = self.model.ft_encode(func.name)
             valid_token.append(tokens)
         return valid_token
@@ -67,7 +71,7 @@ class GenerateFunctionName:
             Newline-separated string of all function calls.
         """
         function_call: str = "\n".join(
-            str(func) for _, func in self.functions_call.items()
+            str(func) for _, func in self.functions_definition.items()
         )  # join function_call
         return function_call
 

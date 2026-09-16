@@ -1,62 +1,66 @@
+from argparse import Action, ArgumentParser, Namespace
+
+from .prompt import Prompt, PromptRootModel
+from .path import PathData
+from typing import cast
+from .functionCall import FunctionDefinitionModel, FunctionDefinitionRootModel
 from .filemanager import FileManager
 
 
 class Parsing:
-    """Parse command-line arguments for file paths and configuration.
-
-    Attributes:
-        file_manager: The FileManager singleton instance.
-    """
+    """Parse command-line arguments for file paths and configuration."""
 
     def __init__(self, argv: list[str]) -> None:
-        """Initialize the parser with command-line arguments.
-
-        Args:
-            argv: List of command-line arguments to parse.
-
-        Raises:
-            ValueError: If the number of arguments is not exactly 6.
-        """
+        """Initialize the parser with command-line arguments."""
         self.__argv: list[str] = argv
-        self.__argc: int = len(argv)
         self.file_manager: FileManager = FileManager()
+        self.path: PathData = PathData()
+        self.__get_path_data()
 
-    def check_args(self) -> None:
-        """Validate and process command-line arguments.
+    def __get_path_data(self) -> None:
+        """Parse and process command-line arguments."""
+        argparser: ArgumentParser = ArgumentParser()
+        _: Action = argparser.add_argument(
+            "--functions_definition",
+            type=str,
+            default="data/input/functions_definition.json",
+        )
+        _: Action = argparser.add_argument(
+            "--input",
+            type=str,
+            default="data/input/function_calling_tests.json",
+        )
+        _: Action = argparser.add_argument(
+            "--output",
+            type=str,
+            default="data/output/function_calls.json",
+        )
+        args: Namespace = argparser.parse_args(self.__argv[1:])
+        output_file: str = cast(str, args.output)
+        input_file: str = cast(str, args.input)
+        functions_def: str = cast(str, args.functions_definition)
+        self.path.set_args_path(
+            output_file_path=output_file,
+            input_path=input_file,
+            file_definition_path=functions_def,
+        )
 
-        Raises:
-            ValueError: If the number of arguments is not 6.
-        """
-        if self.__argc == 1:
-            return
-        if self.__argc != 6:
-            raise ValueError("Wee have problem in input programme")
-        i = 0
-        while i < self.__argc - 1:
-            if self.__argv[i + 1]:
-                self.__set_arg_value(self.__argv[i], self.__argv[i + 1])
-            i += 2
+    def create_function_def(self) -> dict[str, FunctionDefinitionModel]:
 
-    def __set_arg_value(self, option_name: str, value: str) -> None:
-        """Set file path based on option name.
+        data_function_definition: str = self.file_manager.read_file(
+            self.path.file_functions_definition
+        )
 
-        Args:
-            option_name: The command-line option (
-            --functions_definition,
-            --input,
-            --output
-            ).
-            value: The file path value.
+        funtions_definition = FunctionDefinitionRootModel.model_validate_json(
+            data_function_definition
+        )
+        return {func.name: func for func in funtions_definition.root}
 
-        Raises:
-            ValueError: If the option name is not recognized.
-        """
-        match option_name:
-            case "--functions_definition":
-                self.file_manager.set_function_definition_file(value)
-            case "--input":
-                self.file_manager.set_input_file(value)
-            case "--output":
-                self.file_manager.set_output_file(value)
-            case _:
-                raise ValueError(f"{option_name} is not valid flage")
+    def create_prompt(self) -> list[Prompt]:
+
+        prompt_data: str = self.file_manager.read_file(
+            self.path.input_prompt_file
+        )  # prompt data
+
+        prompts = PromptRootModel.model_validate_json(prompt_data)
+        return prompts.root
