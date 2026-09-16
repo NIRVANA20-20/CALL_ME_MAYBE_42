@@ -91,13 +91,17 @@ class GenerateArgFunction:
             List of token IDs from the LLM.
         """
         return self.promptllm(
-            name_arg, arg_type, str(self.function_call), self.prompt, self.__gen_result
+            name_arg,
+            arg_type,
+            str(self.function_call),
+            self.prompt,
+            self.__gen_result,  # Prompt
         )
 
     # *******************generate number parameters********************
 
     def __get_argument_number(
-        self, name_arg: str, arg_type: str, type_argument: type(T)
+        self, name_arg: str, arg_type: str, type_argument: type[T]
     ) -> T:
         """Generate a numeric argument using state machine guidance.
 
@@ -135,7 +139,7 @@ class GenerateArgFunction:
     # *******************generate string parameters********************
 
     def __get_argument_string(
-        self, name_arg: str, arg_type: str, type_argument: type(T)
+        self, name_arg: str, arg_type: str, type_argument: type[T]
     ) -> T:
         """Generate a string argument using state machine guidance.
 
@@ -169,7 +173,7 @@ class GenerateArgFunction:
     # *******************generate boolean parameters********************
 
     def __get_argument_boolean(
-        self, name_arg: str, arg_type: str, type_argument: type(T)
+        self, name_arg: str, arg_type: str, type_argument: type[T]
     ) -> T:
         """Generate a boolean argument.
 

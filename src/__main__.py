@@ -9,6 +9,7 @@ def main() -> None:
     """Main entry point for CALL_ME_MAYBE_42 function calling system."""
     try:
         parser: Parsing = Parsing(sys.argv)
+        parser.check_args()
         func_handler: FunctionCallHandler = FunctionCallHandler()
         prompt_handler: PromptHandler = PromptHandler()
         function_call = func_handler.creat_function_call()
@@ -24,6 +25,8 @@ def main() -> None:
     except FileNotFoundError as e:
         print(e)
     except TypeError as e:
+        print(e)
+    except ValueError as e:
         print(e)
 
 

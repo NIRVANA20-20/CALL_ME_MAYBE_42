@@ -20,9 +20,8 @@ class Parsing:
         self.__argv: list[str] = argv
         self.__argc: int = len(argv)
         self.file_manager: FileManager = FileManager()
-        self.__check_args()
 
-    def __check_args(self) -> None:
+    def check_args(self) -> None:
         """Validate and process command-line arguments.
 
         Raises:
@@ -30,7 +29,6 @@ class Parsing:
         """
         if self.__argc == 1:
             return
-
         if self.__argc != 6:
             raise ValueError("Wee have problem in input programme")
         i = 0
@@ -43,7 +41,11 @@ class Parsing:
         """Set file path based on option name.
 
         Args:
-            option_name: The command-line option (--functions_definition, --input, --output).
+            option_name: The command-line option (
+            --functions_definition,
+            --input,
+            --output
+            ).
             value: The file path value.
 
         Raises:

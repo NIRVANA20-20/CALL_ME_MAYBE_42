@@ -104,10 +104,6 @@ class GenState:
         ]  # token decimal
 
         def get_token() -> list[int]:
-            nonlocal token_start
-            nonlocal token_sign
-            nonlocal token_integer
-            nonlocal token_decimal
             match current_state:
                 case StateGenNumber.START:
                     return token_start

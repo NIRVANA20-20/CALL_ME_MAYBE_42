@@ -1,6 +1,6 @@
 from typing_extensions import Self
 
-from .project_types import T_B, ArgType
+from .project_types import T_B, ResultType
 from pydantic import TypeAdapter, ValidationError
 from typing import TextIO
 from json import load, dump
@@ -33,7 +33,9 @@ class FileManager:
         """Initialize file paths for the FileManager."""
         self.output_file_path: str = "data/output/function_calls.json"
         self.input_prompt_file: str = "data/input/function_calling_tests.json"
-        self.file_functions_definition: str = "data/input/functions_definition.json"
+        self.file_functions_definition: str = (
+            "data/input/functions_definition.json"  # file_functions_definition
+        )
 
     def set_output_file(self, path: str) -> None:
         """Set the output file path.
@@ -59,7 +61,7 @@ class FileManager:
         """
         self.file_functions_definition = path
 
-    def write_to_file(self, content: list[dict[str, ArgType]]) -> None:
+    def write_to_file(self, content: ResultType) -> None:
         """Write content to the output file.
 
         Args:
@@ -118,6 +120,15 @@ class FileManager:
                 f"Permission denied to write in file {path}"
             )  # permissions denied
 
+    @staticmethod
+    def reject_dup(pairs: list[tuple[str, str]]) -> dict[str, str]:
+        result: dict[str, str] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate key: {key}")
+            result[key] = value
+        return result
+
     @classmethod
     def read_file(cls, path: str, model: type[T_B]) -> list[T_B]:
         """Read and parse a JSON file into model objects.
@@ -135,14 +146,20 @@ class FileManager:
         file: TextIO = FileManager.open_file_to_read(path)
         if file:
             with file as f:
-                data: list[dict[str, str | dict[str, str]]] = load(f)
+                data: list[dict[str, str | dict[str, str]]] = load(
+                    f, object_pairs_hook=FileManager.reject_dup
+                )
             if data:
                 try:
-                    object: list[T_B] = TypeAdapter(list[model]).validate_python(
+                    object: list[T_B] = TypeAdapter(
+                        list[model]
+                    ).validate_python(  # object
                         data
                     )  # data return
-                except (ValidationError, TypeError) as e:
+                except ValidationError as e:
                     raise ValidationError(e)
+                except TypeError as e:
+                    raise TypeError(e)
                 return object
         return []
 

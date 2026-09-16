@@ -15,7 +15,7 @@
     "prompt": "Replace every word boundary in 'the cat sat' using regex \"\\\\bcat\\\\b\" with \"dog\""
   },
   {
-    "prompt": "Replace every tab \"\\\\t\" with four spaces"
+    " rompt": "Replace every tab \"\\\\t\" with four spaces"
   },
   {
     "prompt": "Replace every newline \"\\\\n\" with a space"

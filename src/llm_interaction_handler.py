@@ -2,7 +2,7 @@ from .functionCall import FunctionCall
 from .gen_function_name import GenerateFunctionName
 from .gen_args_function import GenerateArgFunction
 from .filemanager import FileManager
-from .project_types import ArgType
+from .project_types import ArgType, ResultType
 from .prompt import Prompt
 from .model import Model
 import json
@@ -39,16 +39,18 @@ class LLMInteractionHandler:
         self.gen_arg: GenerateArgFunction = GenerateArgFunction(self.model)
         self.file_manager: FileManager = FileManager()
 
-    def get_all_function_name(self) -> list[dict[str, ArgType]]:
+    def get_all_function_name(
+        self,
+    ) -> ResultType:
         """Generate function calls for all prompts.
 
         Returns:
             List of dictionaries containing prompt, function name, and
             parameters.
         """
-        return_val: list[dict[str, ArgType]] = list()
+        return_val: ResultType = list()
         for prompt in self.prompts:
-            generate_result: dict[str, ArgType] = dict()
+            generate_result: dict[str, ArgType | dict[str, ArgType]] = dict()
             generate_result["prompt"] = prompt.prompt
             function_name: str = self.gen_function.get_function_name(
                 prompt.prompt
@@ -63,5 +65,7 @@ class LLMInteractionHandler:
 
     def writeFunctionResult(self) -> None:
         """Generate and write all function call results to file."""
-        prompts_result: list[dict[str, ArgType]] = self.get_all_function_name()
+        prompts_result: list[dict[str, ArgType | dict[str, ArgType]]] = (
+            self.get_all_function_name()
+        )
         self.file_manager.write_to_file(prompts_result)

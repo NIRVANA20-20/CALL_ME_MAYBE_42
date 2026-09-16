@@ -1,4 +1,5 @@
 from llm_sdk import Small_LLM_Model
+from typing import cast
 import torch
 from json import load
 
@@ -17,7 +18,9 @@ class Model(Small_LLM_Model):
             List of token IDs.
         """
         token_ids: torch.Tensor = self.encode(text)
-        list_token_ids: list[int] = token_ids.squeeze(0).tolist()
+        list_token_ids: list[int] = cast(
+            list[int], token_ids.squeeze(0).tolist()
+        )  # list of token
         return list_token_ids
 
     def ft_decode(self, list_ids: list[int]) -> str:
@@ -31,7 +34,9 @@ class Model(Small_LLM_Model):
         """
         return self.decode(list_ids)
 
-    def ft_get_logits_from_input_ids(self, input_ids: list[int]) -> list[float]:
+    def ft_get_logits_from_input_ids(
+        self, input_ids: list[int]
+    ) -> list[float]:  # get logits from input ids
         """Get logits for the next token given input token IDs.
 
         Args:

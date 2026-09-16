@@ -13,26 +13,29 @@ class PromptToLlm(str, Enum):
     GET_FUNCTION_NAME = """
     You are a function selector.
 
-    Task:
-    - Read the user request and the available functions:
-    - Select the single function name that best matches the user request by
-    reading the description.
-    - Return a JSON object with exactly one field:
-      {
-        "name": "<function_name>"
-      }
+    Your task is to select exactly one function from the available functions
+    that best matches the user's request.
+
+    Return ONLY a valid JSON object with exactly this structure:
+
+    {
+      "name": "<function_name>"
+    }
 
     Rules:
-    - Output valid JSON only.
-    - The value must be the selected function name.
-    - Do not add any other keys.
+    - Select exactly one function.
+    - The value of "name" MUST be exactly one of the available function names.
+    - Do not modify the function name.
+    - Do not add any other fields.
+    - Do not explain your choice.
+    - Output JSON only.
 
     USER'S REQUEST:
     {PROMPT USER}
 
-    Available functions:
+    AVAILABLE FUNCTIONS:
     {FUNCTIONS}
-    {
+
         name: \""""
 
     GET_PRRAMETERS_FUNCTION = """

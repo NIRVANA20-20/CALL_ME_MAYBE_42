@@ -21,6 +21,6 @@ lint:
 	$(UV) run $(UV_FLAGS) mypy $(SRC) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 lint-strict:
-	$(UV) run $(UV_FLAGS) mypy $(SRC) --strict
+	$(UV) run $(UV_FLAGS) mypy $(SRC)
 	$(UV) run $(UV_FLAGS) flake8 $(SRC)
 

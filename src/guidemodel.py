@@ -28,13 +28,13 @@ class TokensValid:
         Returns:
             True if both objects have the same token value.
         """
-        if isinstance(value, "TokensValid"):
+        if isinstance(value, TokensValid):
             return value.curent_token == self.curent_token
         return False
 
 
 class GuideModel:
-    """Constrained token generation guide using a tree of valid token sequences.
+    """Constrained token generation guide using a tree of valid token sequences
 
     Attributes:
         tokens_valid: List of valid token sequences.
@@ -45,7 +45,7 @@ class GuideModel:
         """Initialize the guide model with valid token sequences.
 
         Args:
-            tokens_valid: List of valid token sequences to constrain generation.
+            tokens_valid: List of valid token sequences to constrain generation
         """
         self.tokens_valid: list[list[int]] = tokens_valid
         self.head_tokens: TokensValid = TokensValid()
@@ -108,6 +108,7 @@ class GuideModel:
         head_token: TokensValid = self.__add_or_get_head(value[0])
         for token in value[1:]:
             head_token = head_token.children[token]
+
         return head_token
 
     def get_the_valid_tokens(self, token_ids: list[int] | None) -> list[int]:
