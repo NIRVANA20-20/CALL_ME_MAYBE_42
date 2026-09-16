@@ -1,6 +1,4 @@
-from typing import ClassVar
-
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field
 
 
 class Prompt(BaseModel):
@@ -10,6 +8,7 @@ class Prompt(BaseModel):
         prompt: The prompt text (must be non-empty).
     """
 
-    model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
-
     prompt: str = Field(min_length=1)
+
+    class ConfigDict:
+        extra: str = "forbid"

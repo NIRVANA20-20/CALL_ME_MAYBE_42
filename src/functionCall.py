@@ -1,8 +1,11 @@
-from typing import ClassVar
+from typing import TypeAlias
 
+from pydantic.root_model import RootModelRootType
 from typing_extensions import override
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, RootModel
 from .project_types import TypeValue
+
+ArgType: TypeAlias = int | float | str | bool
 
 
 class ParameterFunctionCall(BaseModel):
@@ -16,7 +19,7 @@ class ParameterFunctionCall(BaseModel):
     type_value: TypeValue = Field(alias="type")  # TYPE VALUE
 
 
-class FunctionCall(BaseModel):
+class FunctionDefinitionModel(BaseModel):
     """Represents a function call definition with parameters and return type.
 
     Attributes:
@@ -26,12 +29,13 @@ class FunctionCall(BaseModel):
         returns: The return type of the function.
     """
 
-    model_config: ClassVar[ConfigDict] = ConfigDict(extra="forbid")
-
     name: str = Field(min_length=1)
     description: str = Field(min_length=1)
     parameters: dict[str, ParameterFunctionCall]
     returns: ParameterFunctionCall
+
+    class ConfigDict:
+        extra: str = "forbid"
 
     @override
     def __str__(self) -> str:
@@ -48,3 +52,18 @@ class FunctionCall(BaseModel):
             f"{self.name}({params}) -> {self.returns.type_value}, \n "
             + f'        "description": {self.description}'
         )
+
+
+class FunctionDefinitionRootModel(RootModel[list[FunctionDefinitionModel]]): ...
+
+
+class FunctionCallModel(BaseModel):
+    prompt: str
+    function: str
+    arguments: dict[str, ArgType]
+
+    class ConfigDict:
+        extra: str = "forbid"
+
+
+class FunctionCallRootModel(RootModel[list[FunctionCallModel]]): ...

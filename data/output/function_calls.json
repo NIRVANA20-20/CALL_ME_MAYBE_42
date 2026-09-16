@@ -80,20 +80,17 @@
   },
   {
     "prompt": "Replace the string \"\\\"Hello\\\"\" with \"Hi\"",
-    "name": "fn_substitute_string_with_regex",
+    "name": "fn_greet",
     "parameters": {
-      "source_string": "Hello",
-      "regex": "\\",
-      "replacement": "Hi"
+      "name": "Hello"
     }
   },
   {
     "prompt": "Replace the string \"\\\\\\\"\" with \"!\"",
-    "name": "fn_substitute_string_with_regex",
+    "name": "fn_add_numbers",
     "parameters": {
-      "source_string": "\\\\\\",
-      "regex": "\\",
-      "replacement": "!"
+      "a": 1.0,
+      "b": 2.0
     }
   },
   {
@@ -116,20 +113,18 @@
   },
   {
     "prompt": "Replace the string \"\\\\\\\\\" with \"\\\\\"",
-    "name": "fn_substitute_string_with_regex",
+    "name": "fn_add_numbers",
     "parameters": {
-      "source_string": "\\\\\\",
-      "regex": "\\\\\\\\",
-      "replacement": "\\\\"
+      "a": 1.0,
+      "b": 2.0
     }
   },
   {
     "prompt": "Replace the string \"\\\\\" with \"\\\\\\\\\"",
-    "name": "fn_substitute_string_with_regex",
+    "name": "fn_add_numbers",
     "parameters": {
-      "source_string": "\\\\",
-      "regex": "\\\\",
-      "replacement": "\\\\\\"
+      "a": 1.0,
+      "b": 2.0
     }
   },
   {

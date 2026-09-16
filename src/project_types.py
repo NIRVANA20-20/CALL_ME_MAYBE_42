@@ -1,9 +1,17 @@
 from typing import TypeAlias, TypeVar, Literal
 from pydantic import BaseModel
 
+
 ArgType: TypeAlias = int | float | str | bool
 
-ResultType: TypeAlias = list[dict[str, ArgType | dict[str, ArgType]]]
+class FunctionCalling(BaseModel):
+    prompt: str
+    function: str
+    arguments: dict[str, ArgType]
+
+    class ConfigDict:
+        extra: str = "forbid"
+
 
 TypeValue = Literal["number", "string", "boolean", "integer"]
 
