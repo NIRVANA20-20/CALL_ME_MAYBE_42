@@ -30,4 +30,5 @@ class StateGenString(Enum):
 
     START = auto()
     BODY = auto()
+    IGNORE = auto()
     END = auto()

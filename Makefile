@@ -5,7 +5,7 @@ PYTHON := $(UV) run python
 SRC := src
 
 install:
-	$(UV) sync --all-packages
+	$(UV) sync --package llm_sdk
 
 run:
 	$(UV) run python -m $(SRC)

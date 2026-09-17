@@ -2,6 +2,8 @@ from .model import Model
 from .prompt_to_llm import PromptToLlm
 from .guidemodel import GuideModel
 from .function_definition import FunctionDefinitionModel
+from .stats_enum import StateGenString
+from .gen_state import GenState
 import numpy
 
 
@@ -18,6 +20,7 @@ class GenerateFunctionName:
         self,
         functions_definition: dict[str, FunctionDefinitionModel],
         model: Model,  # model
+        generate_state: GenState,
     ) -> None:  # Initialize the function name generator
         """Initialize the function name generator.
 
@@ -30,6 +33,7 @@ class GenerateFunctionName:
             functions_definition
         )
         self.model: Model = model
+        self.generate_state: GenState = generate_state
         self.guider: GuideModel = GuideModel(
             self.__get_valid_tokens_function_name()
         )  # guider
@@ -60,7 +64,7 @@ class GenerateFunctionName:
         """
         valid_token: list[list[int]] = []
         for _, func in self.functions_definition.items():
-            tokens: list[int] = self.model.ft_encode(func.name)
+            tokens: list[int] = self.model.ft_encode(f'{func.name}"')
             valid_token.append(tokens)
         return valid_token
 
@@ -86,14 +90,37 @@ class GenerateFunctionName:
         """
         tokens: list[int] = self.__get_tokens_ids_prompt(prompt)
         result: list[int] = []
+        generated_value: str = str()
         while True:
-            valid: list[int] = self.guider.get_the_valid_tokens(result)
-            if not valid:
+            next_tokens, current_state = self.__get_next_possible_tokens(
+                result, generated_value
+            )
+            if (
+                not next_tokens
+                or current_state == StateGenString.END
+                or (
+                    current_state == StateGenString.BODY
+                    and len(generated_value) > len(prompt)
+                )
+            ):
+                if '"' in generated_value:
+                    quote_index: int = generated_value.index('"')
+                    generated_value = generated_value[:quote_index]
                 break
-            logits = self.__mask_invalid_token(tokens + result, valid)
+            logits = self.__mask_invalid_token(tokens + result, next_tokens)
             new_token_id = numpy.argmax(logits)
             result.append(int(new_token_id))
-        return self.model.ft_decode(result)
+            generated_value = self.model.ft_decode(result)
+        return generated_value
+
+    def __get_next_possible_tokens(
+        self, generated_ids: list[int], generated_value: str
+    ) -> tuple[list[int], StateGenString]:
+        next_possible_tokns: list[int] = self.guider.get_the_valid_tokens(generated_ids)
+        state_generated: StateGenString = self.generate_state.set_state_string(
+            generated_value
+        )
+        return next_possible_tokns, state_generated
 
     def __mask_invalid_token(
         self, tokens: list[int], valid_token: list[int]
@@ -101,11 +128,11 @@ class GenerateFunctionName:
         """Mask logits for invalid tokens by setting them to negative infinity.
 
         Args:
-            tokens: List of token IDs.
-            valid_token: List of valid token indices.
+                    tokens: List of token IDs.
+                    valid_token: List of valid token indices.
 
-        Returns:
-            List of logits with invalid tokens masked.
+                Returns:
+                    List of logits with invalid tokens masked.
         """
         logits = self.model.ft_get_logits_from_input_ids(tokens)
         for i in range(len(logits)):

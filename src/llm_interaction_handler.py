@@ -1,11 +1,13 @@
 from .function_definition import FunctionDefinitionModel
-from .function_call_model import FunctionCallModel, ArgType
+from .function_call_model import FunctionCallModel, FunctionCallRootModel
 from .gen_function_name import GenerateFunctionName
 from .gen_args_function import GenerateArgFunction
+from .project_types import ArgType
 from .filemanager import FileManager
 from .prompt import Prompt
 from .model import Model
 from .path import PathData
+from .gen_state import GenState
 
 
 class LLMInteractionHandler:
@@ -37,17 +39,19 @@ class LLMInteractionHandler:
             functions_definition  # function definition
         )
         self.prompts: list[Prompt] = prompts
+        self.generate_state: GenState = GenState(model)
         self.model: Model = model
         self.gen_function: GenerateFunctionName = GenerateFunctionName(
-            self.functions_call, self.model
+            self.functions_call, self.model, self.generate_state
         )
-        self.gen_arg: GenerateArgFunction = GenerateArgFunction(self.model)
+        self.gen_arg: GenerateArgFunction = GenerateArgFunction(
+            self.model, self.generate_state
+        )
         self.file_manager: FileManager = FileManager()
         self.path: PathData = PathData()
+        self.function_call_root_model: FunctionCallRootModel = FunctionCallRootModel([])
 
-    def get_all_function_call(
-        self,
-    ) -> list[FunctionCallModel]:
+    def generate_output(self) -> None:
         """Generate function calls for all prompts.
 
         Returns:
@@ -68,11 +72,8 @@ class LLMInteractionHandler:
                 arguments=parameters,  # arguments
             )
             return_val.append(function_call)
+            self.function_call_root_model.root.append(function_call)
             print(function_call.model_dump_json())
-        return return_val
-
-    def writeFunctionResult(self) -> None:
-        """Generate and write all function call results to file."""
         self.file_manager.write_to_file(
-            self.path.output_file_path, self.get_all_function_call()
+            self.path.output_file_path, self.function_call_root_model.model_dump_json()
         )

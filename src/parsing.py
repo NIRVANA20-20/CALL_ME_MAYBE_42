@@ -112,11 +112,14 @@ class Parsing:
             self.path.input_prompt_file
         )  # prompt data
 
-        data = json.loads(
-            prompt_data,
-            object_pairs_hook=self.detect_duplicate_keys,
+        _: object = cast(
+            object,
+            json.loads(
+                prompt_data,
+                object_pairs_hook=self.detect_duplicate_keys,
+            ),
         )
 
-        prompts = PromptRootModel.model_validate(data)
+        prompts: list[Prompt] = PromptRootModel.model_validate_json(prompt_data).root
 
-        return prompts.root
+        return prompts

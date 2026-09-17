@@ -1,7 +1,5 @@
-from .function_call_model import (
-    FunctionCallModel,
-    FunctionCallRootModel,
-)
+import sys
+
 import json
 import os
 
@@ -9,26 +7,27 @@ import os
 class FileManager:
     """Manage file operations for reading and writing function call data."""
 
-    def write_to_file(
-        self, output_file_path: str, functions_calling: list[FunctionCallModel]
-    ) -> None:
+    def write_to_file(self, output_file_path: str, functions_callings: str) -> None:
         """Write content to the output file.
 
         Args:
             content: List of dictionaries to write as JSON.
         """
-        index_path_directory_end: int = output_file_path.rindex("/")
-        os.makedirs(
-            output_file_path[:index_path_directory_end], exist_ok=True
-        )  # create dir output if not exist
-        with open(output_file_path, "w") as f:
+        if "/" in output_file_path:
+            index_path_directory_end: int = output_file_path.rindex("/")
+            os.makedirs(
+                output_file_path[:index_path_directory_end], exist_ok=True
+            )  # create dir output if not exist
+        try:
+            with open(output_file_path, "w") as output_file:
 
-            json.dump(
-                FunctionCallRootModel(functions_calling).model_dump(),
-                f,
-                indent=2,
-                ensure_ascii=False,
-            )
+                json.dump(
+                    functions_callings,
+                    output_file,
+                    indent=2,
+                )
+        except PermissionError:
+            sys.exit(0)
 
     def read_file(self, path: str) -> str:
         """Read and parse a JSON file into model objects.

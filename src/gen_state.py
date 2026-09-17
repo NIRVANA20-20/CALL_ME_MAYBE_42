@@ -1,3 +1,5 @@
+from hmac import new
+
 from .stats_enum import StateGenString, StateGenNumber
 from .model import Model
 
@@ -53,9 +55,7 @@ class GenState:
                     return StateGenNumber.END
         return current_state
 
-    def set_state_string(
-        self, current_gen: str, current_state: StateGenString
-    ) -> StateGenString:
+    def set_state_string(self, current_gen: str) -> StateGenString:
         """Update state machine for string generation.
 
         Args:
@@ -65,16 +65,26 @@ class GenState:
         Returns:
             The next state based on the generated content.
         """
-
-        match current_state:
-            case StateGenString.START:
-                return StateGenString.BODY
-            case StateGenString.BODY:
-                if '"' in current_gen:
+        new_state: StateGenString = StateGenString.START
+        for c in current_gen:
+            match new_state:
+                case StateGenString.START:
+                    if c == '"':
+                        new_state = StateGenString.END
+                    elif c == "\\":
+                        new_state = StateGenString.IGNORE
+                    else:
+                        new_state = StateGenString.BODY
+                case StateGenString.IGNORE:
+                    new_state = StateGenString.BODY
+                case StateGenString.BODY:
+                    if c == '"':
+                        new_state = StateGenString.END
+                    elif c == "\\":
+                        new_state = StateGenString.IGNORE
+                case StateGenString.END:
                     return StateGenString.END
-            case StateGenString.END:
-                return StateGenString.END
-        return current_state
+        return new_state
 
     def get_valid_token(
         self, current_state: StateGenNumber

@@ -21,7 +21,7 @@ class GenerateArgFunction:
         state_gen: State generator for tracking generation states.
     """
 
-    def __init__(self, model: Model) -> None:
+    def __init__(self, model: Model, generate_state: GenState) -> None:
         """Initialize the argument generator with a model.
 
         Args:
@@ -33,7 +33,7 @@ class GenerateArgFunction:
         self.prompt: str
         self.__gen_result: dict[str, ArgType]
         self.promptllm: PromptLlm = PromptLlm(self.model)
-        self.state_gen: GenState = GenState(self.model)
+        self.state_gen: GenState = generate_state
 
     def __call__(
         self, function_call: FunctionDefinitionModel, prompt: str
@@ -155,12 +155,14 @@ class GenerateArgFunction:
         argument_gen: str = ""
         self.all_ids = self.__get_promptllm_ids(name_arg, arg_type)
         while True:
-            state_string_gen = self.state_gen.set_state_string(
-                argument_gen, state_string_gen
-            )
-            if state_string_gen == StateGenString.END:
-                quote_index: int = argument_gen.index('"')
-                argument_gen = argument_gen[:quote_index]
+            state_string_gen = self.state_gen.set_state_string(argument_gen)
+            if state_string_gen == StateGenString.END or (
+                state_string_gen == StateGenString.BODY
+                and len(argument_gen) > len(self.prompt)
+            ):
+                if '"' in argument_gen:
+                    quote_index: int = argument_gen.index('"')
+                    argument_gen = argument_gen[:quote_index]
                 break
             logits: list[float] = self.model.ft_get_logits_from_input_ids(
                 self.all_ids
@@ -168,6 +170,7 @@ class GenerateArgFunction:
             new_token_id: int = int(numpy.argmax(logits))
             self.all_ids.append(new_token_id)
             argument_gen += self.model.ft_decode([new_token_id])
+            print(argument_gen)
         return type_argument(argument_gen)
 
     # *******************generate boolean parameters********************
