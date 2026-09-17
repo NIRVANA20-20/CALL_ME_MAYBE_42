@@ -1,13 +1,13 @@
-from .function_definition import (
+from .function_call_model import (
     FunctionCallModel,
     FunctionCallRootModel,
 )
-from typing import TextIO
 import json
 import os
 
 
 class FileManager:
+    """Manage file operations for reading and writing function call data."""
 
     def write_to_file(
         self, output_file_path: str, functions_calling: list[FunctionCallModel]
@@ -29,15 +29,6 @@ class FileManager:
                 indent=2,
                 ensure_ascii=False,
             )
-
-    @staticmethod
-    def reject_dup(pairs: list[tuple[str, str]]) -> dict[str, str]:
-        result: dict[str, str] = {}
-        for key, value in pairs:
-            if key in result:
-                raise ValueError(f"Duplicate key: {key}")
-            result[key] = value
-        return result
 
     def read_file(self, path: str) -> str:
         """Read and parse a JSON file into model objects.
@@ -62,7 +53,3 @@ class FileManager:
             )  # permissions denied
         with open(path, "r") as f:
             return f.read()
-
-    @staticmethod
-    def open_file_to_write(path: str) -> TextIO:
-        return open(path, "w")

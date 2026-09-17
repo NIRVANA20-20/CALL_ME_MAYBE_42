@@ -1,10 +1,13 @@
 from argparse import Action, ArgumentParser, Namespace
-
 from .prompt import Prompt, PromptRootModel
 from .path import PathData
 from typing import cast
-from .functionCall import FunctionDefinitionModel, FunctionDefinitionRootModel
+from .function_definition import (
+    FunctionDefinitionModel,
+    FunctionDefinitionRootModel,
+)
 from .filemanager import FileManager
+import json
 
 
 class Parsing:
@@ -45,22 +48,75 @@ class Parsing:
             file_definition_path=functions_def,
         )
 
-    def create_function_def(self) -> dict[str, FunctionDefinitionModel]:
+    def detect_duplicate_keys(
+        self,
+        pairs: list[tuple[str, str]],
+    ) -> dict[str, str]:
+        """Detect and raise error on duplicate keys in JSON data.
 
+        Args:
+            pairs: List of key-value tuples from JSON parsing.
+
+        Returns:
+            Dictionary of validated key-value pairs.
+
+        Raises:
+            ValueError: If a duplicate key is detected.
+        """
+        result: dict[str, str] = {}
+
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate key detected: '{key}'")
+            result[key] = value
+        return result
+
+    def create_function_def(
+        self,
+    ) -> dict[str, FunctionDefinitionModel]:
+        """Load and parse function definitions from JSON file.
+
+        Returns:
+            Dictionary mapping function names to FunctionDefinitionModel instances.
+
+        Raises:
+            FileNotFoundError: If the functions definition file does not exist.
+            PermissionError: If the file cannot be read.
+            ValueError: If duplicate function names are found.
+        """
         data_function_definition: str = self.file_manager.read_file(
             self.path.file_functions_definition
         )
 
-        funtions_definition = FunctionDefinitionRootModel.model_validate_json(
-            data_function_definition
+        data = json.loads(
+            data_function_definition,
+            object_pairs_hook=self.detect_duplicate_keys,
         )
-        return {func.name: func for func in funtions_definition.root}
+
+        functions_definition = FunctionDefinitionRootModel.model_validate(data)
+
+        return {func.name: func for func in functions_definition.root}
 
     def create_prompt(self) -> list[Prompt]:
+        """Load and parse user prompts from JSON file.
 
+        Returns:
+            List of Prompt instances.
+
+        Raises:
+            FileNotFoundError: If the prompts file does not exist.
+            PermissionError: If the file cannot be read.
+            ValueError: If duplicate prompt entries are found.
+        """
         prompt_data: str = self.file_manager.read_file(
             self.path.input_prompt_file
         )  # prompt data
 
-        prompts = PromptRootModel.model_validate_json(prompt_data)
+        data = json.loads(
+            prompt_data,
+            object_pairs_hook=self.detect_duplicate_keys,
+        )
+
+        prompts = PromptRootModel.model_validate(data)
+
         return prompts.root

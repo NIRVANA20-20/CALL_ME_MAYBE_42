@@ -1,8 +1,5 @@
-from typing import TypeVar
 from .stats_enum import StateGenString, StateGenNumber
 from .model import Model
-
-T = TypeVar("T")
 
 
 class GenState:

@@ -1,8 +1,5 @@
-from .function_definition import (
-    FunctionCallModel,
-    FunctionDefinitionModel,
-    ArgType,
-)
+from .function_definition import FunctionDefinitionModel
+from .function_call_model import FunctionCallModel, ArgType
 from .gen_function_name import GenerateFunctionName
 from .gen_args_function import GenerateArgFunction
 from .filemanager import FileManager
@@ -66,7 +63,9 @@ class LLMInteractionHandler:
                 self.functions_call[function_name], prompt.prompt
             )
             function_call: FunctionCallModel = FunctionCallModel(
-                prompt=prompt.prompt, function=function_name, arguments=parameters
+                prompt=prompt.prompt,
+                function=function_name,
+                arguments=parameters,  # arguments
             )
             return_val.append(function_call)
             print(function_call.model_dump_json())

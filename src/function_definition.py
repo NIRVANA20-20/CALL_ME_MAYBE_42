@@ -1,9 +1,6 @@
-from typing import TypeAlias
 from typing_extensions import override
 from pydantic import BaseModel, Field, RootModel
 from .project_types import TypeValue
-
-ArgType: TypeAlias = int | float | str | bool
 
 
 class ParameterFunctionCall(BaseModel):
@@ -53,17 +50,5 @@ class FunctionDefinitionModel(BaseModel):
 
 
 class FunctionDefinitionRootModel(RootModel[list[FunctionDefinitionModel]]):
-    pass
-
-
-class FunctionCallModel(BaseModel):
-    prompt: str
-    function: str
-    arguments: dict[str, ArgType]
-
-    class ConfigDict:
-        extra: str = "forbid"
-
-
-class FunctionCallRootModel(RootModel[list[FunctionCallModel]]):
+    """Root model for a list of function definitions."""
     pass

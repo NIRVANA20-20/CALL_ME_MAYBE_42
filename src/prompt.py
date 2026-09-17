@@ -15,4 +15,5 @@ class Prompt(BaseModel):
 
 
 class PromptRootModel(RootModel[list[Prompt]]):
+    """Root model for a list of user prompts."""
     pass
