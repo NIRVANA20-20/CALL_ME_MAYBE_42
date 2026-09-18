@@ -1,5 +1,3 @@
-import sys
-
 import json
 import os
 
@@ -7,7 +5,9 @@ import os
 class FileManager:
     """Manage file operations for reading and writing function call data."""
 
-    def write_to_file(self, output_file_path: str, functions_callings: str) -> None:
+    def write_to_file(
+        self, output_file_path: str, functions_callings: str
+    ) -> None:  # write to file
         """Write content to the output file.
 
         Args:
@@ -18,16 +18,18 @@ class FileManager:
             os.makedirs(
                 output_file_path[:index_path_directory_end], exist_ok=True
             )  # create dir output if not exist
+        data = json.loads(functions_callings)
         try:
             with open(output_file_path, "w") as output_file:
 
                 json.dump(
-                    functions_callings,
+                    data,
                     output_file,
                     indent=2,
+                    ensure_ascii=False,
                 )
         except PermissionError:
-            sys.exit(0)
+            raise PermissionError("Permissions Error !!!")
 
     def read_file(self, path: str) -> str:
         """Read and parse a JSON file into model objects.

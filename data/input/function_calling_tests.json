@@ -1,32 +1,35 @@
 [
   {
-    "prompt": "What is the sum of 7 and 5?"
+    "prompt": "What is the product of 3 and 5?"
   },
   {
-    "prompt": "Add 12 and 8 together."
+    "prompt": "What is the product of 12 and 4?"
   },
   {
-    "prompt": "What do you get when you add 25 and 17?"
+    "prompt": "Is 4 an even number?"
   },
   {
-    "prompt": "Calculate 100 plus 45."
+    "prompt": "Is 7 an even number?"
   },
   {
-    "prompt": "What is the sum of 3, 6, and 9?"
+    "prompt": "Calculate compound interest on 1234567.89 at 0.0375 rate for 23 years"
   },
   {
-    "prompt": "Add 10, 20, and 30 together."
+    "prompt": "Execute SQL query 'SELECT * FROM users' on the production database"
   },
   {
-    "prompt": "What do you get if you add 4, 15, and 21?"
+    "prompt": "Run the query 'INSERT INTO logs VALUES (1, 2, 3)' on the system database"
   },
   {
-    "prompt": "Calculate the total of 50, 25, and 5."
+    "prompt": "Read the file at /home/user/data.json with utf-8 encoding"
   },
   {
-    "prompt": "Add 2.5 and 7.5."
+    "prompt": "Read C:\\Users\\john\\config.ini with latin-1 encoding"
   },
   {
-    "prompt": "What is the sum of 1.5, 2.5, and 6?"
+    "prompt": "Format template: Hello {user}'s profile!"
+  },
+  {
+    "prompt": "Format template: Say \"hello\" to {name}"
   }
 ]

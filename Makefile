@@ -17,8 +17,8 @@ clean:
 	find . -type d -name '.mypy_cache' -exec rm -rf {} +
 
 lint:
-	$(UV) run $(UV_FLAGS) flake8 $(SRC)
-	$(UV) run $(UV_FLAGS) mypy $(SRC) --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	$(UV) run flake8 . --exclude=llm_sdk,.venv
+	$(UV) run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --exclude='^(llm_sdk| \.venv)/'
 
 lint-strict:
 	$(UV) run $(UV_FLAGS) mypy $(SRC)

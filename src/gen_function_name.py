@@ -116,7 +116,9 @@ class GenerateFunctionName:
     def __get_next_possible_tokens(
         self, generated_ids: list[int], generated_value: str
     ) -> tuple[list[int], StateGenString]:
-        next_possible_tokns: list[int] = self.guider.get_the_valid_tokens(generated_ids)
+        next_possible_tokns: list[int] = self.guider.get_the_valid_tokens(
+            generated_ids
+        )  # next possible token
         state_generated: StateGenString = self.generate_state.set_state_string(
             generated_value
         )

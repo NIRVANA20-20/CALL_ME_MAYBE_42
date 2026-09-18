@@ -49,7 +49,9 @@ class LLMInteractionHandler:
         )
         self.file_manager: FileManager = FileManager()
         self.path: PathData = PathData()
-        self.function_call_root_model: FunctionCallRootModel = FunctionCallRootModel([])
+        self.f_call_root_model: FunctionCallRootModel = FunctionCallRootModel(
+            []
+        )  # function call root model
 
     def generate_output(self) -> None:
         """Generate function calls for all prompts.
@@ -68,12 +70,13 @@ class LLMInteractionHandler:
             )
             function_call: FunctionCallModel = FunctionCallModel(
                 prompt=prompt.prompt,
-                function=function_name,
-                arguments=parameters,  # arguments
+                name=function_name,
+                parameters=parameters,  # arguments
             )
             return_val.append(function_call)
-            self.function_call_root_model.root.append(function_call)
+            self.f_call_root_model.root.append(function_call)
             print(function_call.model_dump_json())
         self.file_manager.write_to_file(
-            self.path.output_file_path, self.function_call_root_model.model_dump_json()
+            self.path.output_file_path,
+            self.f_call_root_model.model_dump_json(),  # write to file
         )

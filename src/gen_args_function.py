@@ -170,7 +170,6 @@ class GenerateArgFunction:
             new_token_id: int = int(numpy.argmax(logits))
             self.all_ids.append(new_token_id)
             argument_gen += self.model.ft_decode([new_token_id])
-            print(argument_gen)
         return type_argument(argument_gen)
 
     # *******************generate boolean parameters********************

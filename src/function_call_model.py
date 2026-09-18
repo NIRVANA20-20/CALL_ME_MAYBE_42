@@ -10,9 +10,10 @@ class FunctionCallModel(BaseModel):
         function: The name of the function to call.
         arguments: Dictionary mapping parameter names to their values.
     """
+
     prompt: str
-    function: str
-    arguments: dict[str, ArgType]
+    name: str
+    parameters: dict[str, ArgType]
 
     class ConfigDict:
         extra: str = "forbid"
@@ -20,4 +21,5 @@ class FunctionCallModel(BaseModel):
 
 class FunctionCallRootModel(RootModel[list[FunctionCallModel]]):
     """Root model for a list of function calls."""
+
     pass

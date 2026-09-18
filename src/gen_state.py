@@ -1,5 +1,3 @@
-from hmac import new
-
 from .stats_enum import StateGenString, StateGenNumber
 from .model import Model
 
@@ -37,7 +35,7 @@ class GenState:
         for c in current_gen:
             match current_state:
                 case StateGenNumber.START:
-                    if c in "+-":
+                    if c in "-":
                         return StateGenNumber.SIGN
                     elif c in "0123456789":
                         return StateGenNumber.INTEGER
@@ -98,7 +96,7 @@ class GenState:
             A callable that returns the list of valid token IDs.
         """
         token_start: list[int] = [
-            self.model.ft_encode(c)[0] for c in "+-0123456789"
+            self.model.ft_encode(c)[0] for c in "-0123456789"
         ]  # token start
         token_sign: list[int] = [
             self.model.ft_encode(c)[0] for c in "0123456789"

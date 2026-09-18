@@ -1,4 +1,4 @@
-from typing_extensions import Self
+from typing import ClassVar
 
 
 class PathData:
@@ -13,9 +13,9 @@ class PathData:
         file_functions_definition: Path to the function definitions JSON file.
     """
 
-    _instance: Self | None = None
+    _instance: ClassVar["PathData | None"] = None
 
-    def __new__(cls) -> Self:
+    def __new__(cls) -> "PathData":
         """Create a singleton instance of PathData.
 
         Returns:
