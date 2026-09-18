@@ -454,7 +454,7 @@ uv run python -m src
 - [AI (neural network)](https://medium.com/data-science/introducing-deep-learning-and-neural-networks-deep-learning-for-rookies-1-bd68f9cf5883)
 - [Function-Calling with constrained decoding](https://www.salmanq.com/blog/llm-constrained-sampling/#)
 - [Constrained decoding](https://mbrenndoerfer.com/writing/constrained-decoding-structured-llm-output)
-- [mask](https://medium.com/@docherty/controlling-your-llm-deep-dive-into-constrained-generation-1e561c736a20)
+
 
 ### External References
 
